@@ -91,7 +91,7 @@ def head(title, desc, url, image, kind='website', extra=''):
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/cormorant-garamond-latin-400-600.woff2">
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
 <link rel="stylesheet" href="/assets/vendor/lenis.css">
-<link rel="stylesheet" href="/assets/css/home.css?v=9">
+<link rel="stylesheet" href="/assets/css/home.css?v=10">
 <link rel="stylesheet" href="/assets/css/perspectives.css?v=1">{extra}
 <script>
   /* Before first paint: hidden starting states exist only when motion is welcome. */
@@ -114,9 +114,9 @@ HEADER = '''<header class="site-head" data-head>
     <a href="/perspectives/" aria-current="page">Perspectives</a>
     <a href="/#about">About Us</a>
     <a href="#contact">Contact</a>
-    <a class="site-nav-cta" href="/#showroom">Find a Showroom</a>
+    <a class="site-nav-cta" href="tel:+19712841027">Call (971) 284-1027</a>
   </nav>
-  <a class="btn btn--line site-cta" href="/#showroom" data-magnetic><span>Find a Showroom</span></a>
+  <a class="btn btn--line site-cta" href="tel:+19712841027" aria-label="Call Columbia Quartz at (971) 284-1027" data-magnetic><span><svg class="site-cta-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>(971) 284-1027</span></a>
   <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-menu>
     <span class="menu-btn-label">Menu</span><span class="menu-btn-bars" aria-hidden="true"><i></i><i></i></span>
   </button>

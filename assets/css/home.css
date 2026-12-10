@@ -545,3 +545,14 @@ html.paused *, html.paused *::before, html.paused *::after { animation-play-stat
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition-duration: .001s !important; }
 }
+
+/* Header click-to-dial button */
+.site-cta span { display: inline-flex; align-items: center; gap: 10px; letter-spacing: .14em; white-space: nowrap; }
+.site-cta-icon { width: 14px; height: 14px; fill: var(--gold); flex: none; }
+.site-nav a { white-space: nowrap; }
+@media (min-width: 901px) and (max-width: 1180px) {
+  .site-nav { gap: 18px; }
+  .site-nav a { letter-spacing: .14em; }
+  .site-cta { padding: 13px 16px; }
+  .site-cta span { gap: 8px; letter-spacing: .1em; }
+}
