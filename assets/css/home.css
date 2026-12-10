@@ -504,6 +504,7 @@ html.paused *, html.paused *::before, html.paused *::after { animation-play-stat
   .hero-actions { gap: 22px; }
   .statement-actions { flex-direction: column; align-items: stretch; width: min(100%, 420px); margin-inline: auto; gap: 12px; }
   .statement-actions .btn { white-space: normal; text-align: center; line-height: 1.4; padding: 17px 22px; letter-spacing: .16em; }
+  .showroom-inner .btn { white-space: normal; text-align: center; line-height: 1.4; padding: 17px 22px; letter-spacing: .16em; max-width: 100%; }
 }
 
 /* portrait screens: the scene uses the tall frame set; copy sits low over a dark veil */
