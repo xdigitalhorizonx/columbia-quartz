@@ -1,0 +1,135 @@
+/* Columbia Quartz — the stone catalog (#collections) and its detail sheet.
+   Builds on home.css tokens and its .card / .cards / .sec-head styles. */
+
+.ico { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* ---------- head + filter ---------- */
+.collections .sec-head { margin-bottom: clamp(36px, 4.5vw, 56px); }
+.catalog-lede { max-width: 400px; font-size: 15px; line-height: 1.65; color: var(--muted); }
+
+.catalog-bar {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px 24px;
+  padding-bottom: 18px; margin-bottom: 30px; border-bottom: 1px solid var(--hair);
+}
+.catalog-filter { display: flex; flex-wrap: wrap; gap: 8px; }
+.catalog-filter button {
+  font: 700 11px/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; cursor: pointer;
+  color: var(--muted); background: none; border: 1px solid rgba(255, 255, 255, .1); padding: 12px 18px;
+  transition: color .3s, border-color .3s, background .3s;
+}
+.catalog-filter button:hover { color: var(--cream); border-color: var(--hair); }
+.catalog-filter button[aria-pressed="true"] { color: var(--ink); background: var(--gold); border-color: var(--gold); }
+.catalog-status { font: 700 10.5px/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+
+/* ---------- grid ---------- */
+.stone-grid { grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.stone-card[hidden] { display: none; }
+.stone-open { display: block; text-decoration: none; color: inherit; }
+.stone-open:focus-visible { outline-offset: 8px; }
+.stone-card .card-media { position: relative; }
+.card-view {
+  position: absolute; left: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 14px; background: rgba(12, 11, 9, .72); color: var(--cream);
+  font: 700 10px/1 var(--sans); letter-spacing: .2em; text-transform: uppercase;
+  opacity: 0; transform: translateY(6px); transition: opacity .45s var(--ease), transform .45s var(--ease);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+.card-view .ico { width: 14px; height: 14px; color: var(--gold); }
+.stone-open:hover .card-view, .stone-open:focus-visible .card-view { opacity: 1; transform: none; }
+@media (hover: none) { .card-view { opacity: 1; transform: none; } }
+
+/* ---------- characteristics strip ---------- */
+.catalog-traits {
+  list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px;
+  margin-top: clamp(48px, 6vw, 72px); padding-top: 28px; border-top: 1px solid var(--hair);
+}
+.catalog-traits li { display: flex; align-items: center; gap: 14px; }
+.catalog-traits .ico { width: 26px; height: 26px; color: var(--gold); }
+.catalog-traits b { font: 500 1.3rem/1.15 var(--serif); }
+
+/* ---------- detail sheet ---------- */
+html.sheet-open { overflow: hidden; }
+dialog.stone {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0; background: transparent; color: var(--cream); overflow: hidden;
+}
+dialog.stone::backdrop { background: rgba(8, 7, 6, .82); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.stone-inner {
+  position: absolute; inset: clamp(0px, 2.4vw, 32px); margin: auto; max-width: 1320px; max-height: 880px;
+  display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(340px, 1fr);
+  background: var(--ink-2); border: 1px solid var(--hair); overflow: hidden;
+}
+html.motion dialog.stone[open] .stone-inner { animation: stone-in .6s var(--ease); }
+@keyframes stone-in { from { opacity: 0; transform: translateY(18px); } }
+
+.stone-close {
+  position: absolute; top: 14px; right: 14px; z-index: 3; width: 44px; height: 44px;
+  display: grid; place-items: center; cursor: pointer; color: var(--cream);
+  background: rgba(12, 11, 9, .6); border: 1px solid rgba(255, 255, 255, .12); transition: background .3s, color .3s;
+}
+.stone-close:hover { background: var(--gold); color: var(--ink); }
+
+.stone-gallery { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; background: var(--ink); }
+.stone-stage { position: relative; min-height: 0; display: grid; place-items: center; overflow: hidden; }
+.stone-stage img { width: 100%; height: 100%; object-fit: contain; }
+.stone-stage[data-shape="wide"] img { object-fit: cover; }
+.stone-stage figcaption {
+  position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 22px 16px;
+  font-size: 13px; color: rgba(246, 241, 232, .86); background: linear-gradient(transparent, rgba(12, 11, 9, .7));
+}
+.stone-thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 10px; border-top: 1px solid var(--hair); }
+.stone-thumb { position: relative; height: 76px; cursor: pointer; padding: 0; border: 1px solid transparent; background: var(--ink-3); overflow: hidden; color: var(--cream); }
+.stone-thumb img { width: 100%; height: 100%; object-fit: cover; opacity: .6; transition: opacity .3s; }
+.stone-thumb span {
+  position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 8px 6px; text-align: left;
+  font: 700 9.5px/1 var(--sans); letter-spacing: .18em; text-transform: uppercase; background: linear-gradient(transparent, rgba(12, 11, 9, .75));
+}
+.stone-thumb:hover img, .stone-thumb[aria-current="true"] img { opacity: 1; }
+.stone-thumb[aria-current="true"] { border-color: var(--gold); }
+
+.stone-info { display: flex; flex-direction: column; gap: 22px; padding: clamp(28px, 3.4vw, 52px); overflow-y: auto; overscroll-behavior: contain; }
+.stone-info .eyebrow { display: flex; align-items: center; gap: 10px; }
+.stone-name { font: 500 clamp(2.6rem, 4.4vw, 3.8rem)/1 var(--serif); margin-top: -8px; }
+.stone-note { font-size: 15px; line-height: 1.7; color: #cfc7ba; }
+.stone-specs { display: grid; border-top: 1px solid var(--hair); }
+.stone-specs div { display: flex; justify-content: space-between; gap: 16px; padding: 13px 0; border-bottom: 1px solid var(--hair); }
+.stone-specs dt { font: 700 10.5px/1.5 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+.stone-specs dd { font-size: 14.5px; text-align: right; }
+.stone-traits { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 18px 20px; }
+.stone-traits li { display: flex; gap: 12px; align-items: flex-start; }
+.stone-traits .ico { color: var(--gold); margin-top: 2px; }
+.stone-traits b { display: block; font: 500 1.15rem/1.2 var(--serif); margin-bottom: 3px; }
+.stone-traits span { display: block; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.stone-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.stone-actions .btn { padding: 16px 22px; }
+.stone-nav { display: flex; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--hair); }
+.stone-nav button {
+  display: inline-flex; align-items: center; gap: 8px; cursor: pointer; background: none; border: 0; padding: 8px 0;
+  color: var(--muted); font: 700 10.5px/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; transition: color .3s;
+}
+.stone-nav button:hover { color: var(--gold); }
+.stone-nav .ico { width: 16px; height: 16px; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 1100px) {
+  .stone-grid { grid-template-columns: repeat(3, 1fr); }
+  .catalog-traits { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 900px) {
+  .stone-inner { display: block; inset: 0; max-height: none; overflow-y: auto; overscroll-behavior: contain; border: 0; }
+  .stone-gallery { display: block; }
+  .stone-stage { height: min(62svh, 100vw); }
+  .stone-stage[data-shape="portrait"] img { object-fit: cover; }
+  .stone-info { overflow: visible; }
+}
+@media (max-width: 640px) {
+  .stone-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .catalog-filter button { padding: 11px 13px; letter-spacing: .14em; }
+  .stone-traits { grid-template-columns: 1fr; }
+  .stone-thumb { height: 60px; }
+  .catalog-traits b { font-size: 1.1rem; }
+  .stone-card .card-meta { flex-wrap: wrap; gap: 4px 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-view { transition: none; }
+}
