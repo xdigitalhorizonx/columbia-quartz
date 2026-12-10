@@ -170,6 +170,7 @@ TEMPLATE = """<!DOCTYPE html>
   <nav class="site-nav" id="site-nav" aria-label="Primary">
     <a href="/catalog/">Catalog</a>
     <a href="/inspirations/" aria-current="page">Inspirations</a>
+    <a href="/perspectives/">Perspectives</a>
     <a href="/#about">About Us</a>
     <a href="#contact">Contact</a>
     <a class="site-nav-cta" href="/#showroom">Find a Showroom</a>
@@ -240,8 +241,9 @@ TEMPLATE = """<!DOCTYPE html>
         <h4>Explore</h4>
         <a href="/catalog/">Catalog</a>
         <a href="/inspirations/">Inspirations</a>
+        <a href="/perspectives/">Perspectives</a>
         <a href="#">Color Visualizer</a>
-        <a href="#">Care &amp; Maintenance</a>
+        <a href="/perspectives/living-with-quartz/">Care &amp; Maintenance</a>
       </div>
       <div class="foot-col">
         <h4>Company</h4>
