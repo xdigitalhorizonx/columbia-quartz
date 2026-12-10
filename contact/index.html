@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Contact &amp; Book a Consultation — Columbia Quartz</title>
+<meta name="description" content="Book an in-home design consultation with Columbia Quartz: pick a time, choose the quartz samples you want to see, and we bring them to you.">
+<meta name="theme-color" content="#0c0b09">
+<link rel="icon" type="image/png" href="/assets/img/icon-96.png">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/cormorant-garamond-latin-400-600.woff2">
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<link rel="stylesheet" href="/assets/vendor/lenis.css">
+<link rel="stylesheet" href="/assets/css/home.css?v=10">
+<link rel="stylesheet" href="/assets/css/contact.css?v=1">
+<script>
+  /* Before first paint: hidden starting states and the pinned scene exist only when motion is welcome. */
+  (function (d) {
+    d.classList.add('js');
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && innerHeight < 3200) d.classList.add('motion');
+  })(document.documentElement);
+</script>
+</head>
+<body class="contact-page">
+
+<a class="skip" href="#book">Skip to content</a>
+<div class="progress" aria-hidden="true"><span></span></div>
+
+<header class="site-head" data-head>
+  <a class="brand" href="/" aria-label="Columbia Quartz, home">
+    <img class="brand-logo brand-logo--light" src="/assets/img/logo-394.webp" alt="" width="197" height="147">
+    <img class="brand-logo brand-logo--ink" src="/assets/img/logo-ink-394.webp" alt="" width="197" height="147">
+  </a>
+  <nav class="site-nav" id="site-nav" aria-label="Primary">
+    <a href="/catalog/">Catalog</a>
+    <a href="/inspirations/">Inspirations</a>
+    <a href="/perspectives/">Perspectives</a>
+    <a href="/#about">About Us</a>
+    <a href="/contact/" aria-current="page">Contact</a>
+    <a class="site-nav-cta" href="tel:+19712841027">Call (971) 284-1027</a>
+  </nav>
+  <a class="btn btn--line site-cta" href="tel:+19712841027" aria-label="Call Columbia Quartz at (971) 284-1027" data-magnetic><span><svg class="site-cta-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>(971) 284-1027</span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-menu>
+    <span class="menu-btn-label">Menu</span><span class="menu-btn-bars" aria-hidden="true"><i></i><i></i></span>
+  </button>
+</header>
+
+<main>
+
+<section class="contact" id="book" data-tone="ink">
+  <div class="wrap contact-grid">
+
+    <aside class="contact-intro">
+      <p class="eyebrow eyebrow--gold rise" style="--d:.1s">Contact <span class="dot" aria-hidden="true"></span> In-home consultation</p>
+      <h1 class="sec-title" data-words>See the stone <em>in your own light.</em></h1>
+      <p class="contact-lede" data-reveal>Pick an hour that suits you and the samples you want to see. We bring them to your home, so you can judge each stone beside your cabinets, floors and windows.</p>
+
+      <ol class="contact-steps" data-reveal>
+        <li><span>01</span><div><strong>Pick a time</strong><p>One-hour visits, Monday to Saturday.</p></div></li>
+        <li><span>02</span><div><strong>Choose your samples</strong><p>Any of our eight stones, as many as you like.</p></div></li>
+        <li><span>03</span><div><strong>We come to you</strong><p>Samples in hand, at the address you give us.</p></div></li>
+      </ol>
+
+      <div class="contact-direct" data-reveal>
+        <p class="eyebrow">Rather talk now?</p>
+        <a class="contact-phone" href="tel:+19712841027">(971) 284-1027</a>
+      </div>
+    </aside>
+
+    <form class="book" id="book-form" novalidate data-book data-endpoint="">
+      <div class="book-errors" role="alert" tabindex="-1" hidden data-errors></div>
+
+      <fieldset class="book-step" data-step="time">
+        <legend><span>01</span> Pick a day and time</legend>
+        <div class="cal" data-cal>
+          <div class="cal-head">
+            <button type="button" class="cal-nav" data-cal-prev aria-label="Previous month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+            <p class="cal-month" aria-live="polite" data-cal-month></p>
+            <button type="button" class="cal-nav" data-cal-next aria-label="Next month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+          </div>
+          <div class="cal-dow" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+          <div class="cal-days" role="grid" aria-label="Choose a day" data-cal-days></div>
+        </div>
+        <div class="slots" data-slots>
+          <p class="slots-title" data-slots-title>Choose a day to see open times.</p>
+          <div class="slots-list" role="radiogroup" aria-label="Open times" data-slots-list></div>
+        </div>
+        <p class="book-note" data-demo-note>Times shown are sample availability until online booking goes live. All times are Pacific.</p>
+        <input type="hidden" name="date" data-date>
+        <input type="hidden" name="time" data-time>
+      </fieldset>
+
+      <fieldset class="book-step">
+        <legend><span>02</span> Your details</legend>
+        <div class="fields">
+          <label class="field"><span>First name</span><input name="first_name" autocomplete="given-name" required></label>
+          <label class="field"><span>Last name</span><input name="last_name" autocomplete="family-name" required></label>
+          <label class="field"><span>Phone</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" required data-phone></label>
+          <label class="field"><span>Email</span><input name="email" type="email" autocomplete="email" required></label>
+          <label class="field field--wide"><span>Street address</span><input name="street" autocomplete="address-line1" required></label>
+          <label class="field field--wide"><span>Apt, suite or unit <i>(optional)</i></span><input name="unit" autocomplete="address-line2"></label>
+          <label class="field"><span>City</span><input name="city" autocomplete="address-level2" required></label>
+          <div class="field-pair">
+            <label class="field"><span>State</span><input name="state" autocomplete="address-level1" required maxlength="2" data-state></label>
+            <label class="field"><span>ZIP</span><input name="zip" autocomplete="postal-code" inputmode="numeric" required maxlength="10" data-zip></label>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="book-step">
+        <legend><span>03</span> Samples to bring</legend>
+        <div class="pick" data-pick>
+          <label class="field field--wide" for="pick-input"><span>Search our stones</span></label>
+          <div class="pick-box">
+            <svg class="pick-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="pick-input" type="text" role="combobox" aria-expanded="false" aria-controls="pick-list" aria-autocomplete="list" autocomplete="off" placeholder="Try “LX”, “white” or “statement”" data-pick-input>
+            <ul class="pick-list" id="pick-list" role="listbox" aria-label="Stones" aria-multiselectable="true" hidden data-pick-list></ul>
+          </div>
+          <ul class="pick-chosen" aria-label="Samples chosen" data-pick-chosen></ul>
+          <p class="pick-empty" data-pick-empty>No samples chosen yet.</p>
+        </div>
+      </fieldset>
+
+      <fieldset class="book-step">
+        <legend><span>04</span> Special instructions or requests</legend>
+        <label class="field field--wide"><span>Gate codes, parking, pets, the rooms you are planning…</span><textarea name="notes" rows="5" required></textarea></label>
+      </fieldset>
+
+      <div class="book-submit">
+        <button class="btn btn--solid btn--lg" type="submit" data-magnetic><span>Request my consultation</span></button>
+        <p>Every field is required, except apt or unit.</p>
+      </div>
+    </form>
+
+    <div class="book-done" tabindex="-1" hidden data-done>
+      <p class="eyebrow eyebrow--gold">Almost there</p>
+      <h2 class="sec-title">Your request is <em>ready.</em></h2>
+      <p class="book-done-lede">Online booking is not connected yet, so this request has not been sent. Call us and we will hold this time for you.</p>
+      <dl class="book-summary" data-summary></dl>
+      <div class="book-done-actions">
+        <a class="btn btn--solid" href="tel:+19712841027" data-magnetic><span>Call (971) 284-1027</span></a>
+        <button class="btn btn--line" type="button" data-edit><span>Edit my request</span></button>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="site-foot" data-tone="ink">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <img src="/assets/img/logo-394.webp" alt="Columbia Quartz" width="160" height="119" loading="lazy">
+        <p>Premium engineered quartz surfaces for kitchens, baths, and the rooms in between.</p>
+      </div>
+      <div class="foot-col">
+        <h4>Explore</h4>
+        <a href="/catalog/">Catalog</a>
+        <a href="/inspirations/">Inspirations</a>
+        <a href="/perspectives/">Perspectives</a>
+        <a href="#">Color Visualizer</a>
+        <a href="/perspectives/living-with-quartz/">Care &amp; Maintenance</a>
+      </div>
+      <div class="foot-col">
+        <h4>Company</h4>
+        <a href="#">About Us</a>
+        <a href="#">Sustainability</a>
+        <a href="#">Find a Showroom</a>
+        <a href="#">Contact</a>
+      </div>
+      <div class="foot-col foot-news">
+        <h4>Stay Inspired</h4>
+        <p>New collections, design ideas, and showroom events, a few times a year.</p>
+        <div class="news-row">
+          <input type="email" placeholder="Email address" aria-label="Email address">
+          <button type="button">Join</button>
+        </div>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>&copy; 2026 Columbia Quartz. All rights reserved.</span>
+      <div class="foot-social">
+        <a href="#">Instagram</a>
+        <a href="#">Pinterest</a>
+        <a href="#">Houzz</a>
+        <a href="#">LinkedIn</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="/assets/vendor/lenis.min.js" defer></script>
+<script src="/assets/js/page.js?v=1" defer></script>
+<script src="/assets/js/contact.js?v=1" defer></script>
+</body>
+</html>
