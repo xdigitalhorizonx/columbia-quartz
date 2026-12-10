@@ -367,118 +367,6 @@
     setBrandOff(Math.round(lv * 100) / 100);
   }
 
-  /* ---------- hero autoplay: one scroll plays the camera to the next stop ----------
-     Inside the scene a wheel flick, a swipe or an arrow/page key no longer scrubs the move: it starts a calm,
-     fixed-length play to the next stop (the island edge, the sink run, then the whole kitchen with the logo in)
-     and every input during the play is swallowed, so trackpad momentum can't skip a stop. Scrolling up plays
-     back to the previous stop. Past the last stop, scrolling is ordinary again. Scrollbar drags still scrub. */
-  // The path, stop to stop, as [where, seconds to get there]: 'p' = story progress, 'q' = coda progress. The camera
-  // legs get most of the time; the copy-only stretches (camera still) go quicker. Speed may jump where the camera
-  // is still, never mid-move, because each leg's frames already ease in and out (frameAt).
-  const PATH = [
-    [['p', 0]],
-    [['p', 0.0093, 0.3], ['p', 0.2333, 3.0], ['p', 0.335, 0.9]],                      // to the island edge
-    [['p', 0.3833, 0.6], ['p', 0.5833, 2.6], ['p', 0.64, 0.8]],                       // across to the sink run
-    [['p', 0.6833, 0.6], ['p', 0.9167, 2.9], ['p', 1, 0.7], ['q', 0.66, 1.2]],         // back to the whole kitchen, logo in
-  ];
-  const BACK = 0.8;                         // playing back up is a little quicker
-  const SPEED = 1.15;                       // every play runs this much faster than the PATH seconds
-  const QUIET_MS = 240, SETTLE_MS = 450;     // a new flick needs a pause in the wheel stream, and the stop a beat
-  const easePlay = (k) => 0.75 * k + 0.25 * (1 - Math.cos(Math.PI * k)) / 2;   // nearly even, softened at the ends
-  let play = null, lastWheel = 0, settledAt = 0;
-  function knots() {                        // [y, seconds from the previous knot, stop index or -1]
-    const r = scene.getBoundingClientRect(), top = r.top + scrollY;
-    const travel = Math.max(1, r.height - innerHeight), codaPx = r.height * codaShare, story = Math.max(1, travel - codaPx);
-    const Y = (k, v) => Math.round(k === 'p' ? top + v * story : top + story + v * codaPx);
-    const out = [];
-    PATH.forEach((seg, i) => seg.forEach(([k, v, sec], j) => out.push([Y(k, v), sec || 0, j === seg.length - 1 ? i : -1])));
-    return out;
-  }
-  const stopsY = () => knots().filter((k) => k[2] >= 0).map((k) => k[0]);
-  function setScroll(y) {
-    if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
-    else scrollTo(0, y);
-  }
-  // the stop to play to for an intent (+1 down, -1 up), or -1 to let the browser scroll as usual
-  function stopFor(dir) {
-    if (!MOTION || menuOpen) return -1;
-    const S = stopsY(), y = scrollY, last = S.length - 1;
-    if (y > S[last] + 4 || y < S[0] - 4) return -1;
-    if (dir > 0) { for (let i = 0; i <= last; i++) if (S[i] > y + 2) return i; return -1; }
-    for (let i = last; i >= 0; i--) if (S[i] < y - 2) return i;
-    return -1;
-  }
-  // play from here to stop i: the knots between become a time map, eased as a whole
-  function startPlay(i, dir) {
-    const K = knots(), S = K.filter((k) => k[2] >= 0), from = scrollY, to = S[i][0];
-    const ys = [from], ts = [0];
-    if (dir > 0) {
-      for (let j = 1; j < K.length; j++) {
-        const [y0] = K[j - 1], [y1, sec] = K[j];
-        if (y1 <= from || y0 >= to) continue;
-        const a = Math.max(y0, from), b2 = Math.min(y1, to);
-        ys.push(b2); ts.push(ts[ts.length - 1] + sec * (b2 - a) / Math.max(1, y1 - y0));
-      }
-    } else {
-      for (let j = K.length - 1; j > 0; j--) {
-        const [y0] = K[j - 1], [y1, sec] = K[j];
-        if (y0 >= from || y1 <= to) continue;
-        const a = Math.min(y1, from), b2 = Math.max(y0, to);
-        ys.push(b2); ts.push(ts[ts.length - 1] + BACK * sec * (a - b2) / Math.max(1, y1 - y0));
-      }
-    }
-    const total = Math.max(0.4, ts[ts.length - 1] / SPEED);
-    play = { ys, ts, total, t0: performance.now() };
-  }
-  function tickPlay(t) {
-    if (!play) return;
-    const k = clamp((t - play.t0) / (play.total * 1000)), at = easePlay(k) * play.total * SPEED, { ys, ts } = play;
-    let j = 1; while (j < ts.length - 1 && ts[j] < at) j++;
-    const f = ts[j] > ts[j - 1] ? clamp((at - ts[j - 1]) / (ts[j] - ts[j - 1])) : 1;
-    setScroll(ys[j - 1] + (ys[j] - ys[j - 1]) * f);
-    if (k >= 1) { setScroll(ys[ys.length - 1]); play = null; settledAt = t; }
-  }
-  // true when the input was taken over (or swallowed)
-  function intent(dir) {
-    if (play) return true;
-    if (stopFor(dir) < 0) return false;
-    if (performance.now() - settledAt < SETTLE_MS) return true;
-    startPlay(stopFor(dir), dir);
-    return true;
-  }
-  if (MOTION) {
-    addEventListener('wheel', (e) => {
-      if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;   // pinch-zoom and sideways swipes pass
-      const now = performance.now(), quiet = now - lastWheel > QUIET_MS; lastWheel = now;
-      const dir = Math.sign(e.deltaY); if (!dir) return;
-      if (!play && stopFor(dir) < 0) return;
-      e.preventDefault(); e.stopImmediatePropagation();                    // keep Lenis out of it
-      if (quiet || play) intent(dir);
-    }, { capture: true, passive: false });
-
-    let ty = null, tTaken = null;
-    addEventListener('touchstart', (e) => { ty = e.touches.length === 1 ? e.touches[0].clientY : null; tTaken = null; }, { passive: true });
-    addEventListener('touchmove', (e) => {
-      if (ty === null) return;
-      const dy = ty - e.touches[0].clientY;
-      if (tTaken === null) {
-        if (Math.abs(dy) < 6) return;
-        tTaken = play ? true : stopFor(Math.sign(dy)) >= 0;
-      }
-      if (!tTaken) return;
-      if (e.cancelable) e.preventDefault();
-      if (Math.abs(dy) > 28 && ty !== null) { intent(Math.sign(dy)); ty = null; }
-    }, { passive: false });
-
-    const KEYS = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1 };
-    addEventListener('keydown', (e) => {
-      const dir = KEYS[e.key];
-      if (!dir || e.altKey || e.ctrlKey || e.metaKey || e.target.closest('input, textarea, select, [contenteditable]')) return;
-      if (e.key === ' ' && e.target.closest('button, a')) return;   // Space still presses a focused button
-      if (intent(e.key === ' ' && e.shiftKey ? -1 : dir)) e.preventDefault();
-    });
-  }
-
   /* ---------- scrubbed statement ---------- */
   const statement = document.querySelector('.statement');
   const scrubWords = MOTION ? splitWords(statement.querySelector('[data-scrub]')) : [];
@@ -582,7 +470,6 @@
   let lastT = performance.now(), lastScroll = scrollY;
   function frame(t) {
     const dt = Math.min(0.1, (t - lastT) / 1000); lastT = t;
-    tickPlay(t);
     if (lenis) lenis.raf(t);
     const y = scrollY;
     const velocity = lenis ? lenis.velocity : (y - lastScroll) / Math.max(dt * 60, 1e-3);
