@@ -67,7 +67,7 @@ def look_html(n, look, in_pair=False):
     <figure class="look-media" style="--ar:{look["ar"]}" data-wipe>
       {img_tag(look, SIZES[layout])}
       <button class="pin" type="button" style="--x:{x}%;--y:{y}%" aria-expanded="false" aria-controls="pin-{look["id"]}" aria-label="Show the surface in this photo" data-pin><i></i></button>
-      <a class="pin-tag{tag_side}" id="pin-{look["id"]}" href="/#stone-{look["slab"]}" style="--x:{x}%;--y:{y}%">{swatch}<span><b>{name}</b><small>{no}</small></span></a>
+      <a class="pin-tag{tag_side}" id="pin-{look["id"]}" href="/catalog/#stone-{look["slab"]}" style="--x:{x}%;--y:{y}%">{swatch}<span><b>{name}</b><small>{no}</small></span></a>
     </figure>
     <div class="look-body">
       {intro}
@@ -76,7 +76,7 @@ def look_html(n, look, in_pair=False):
         <ol>{notes}</ol>
       </div>
       <dl class="look-spec" data-reveal>
-        <div><dt>Surface</dt><dd><a href="/#stone-{look["slab"]}">{swatch}<span><b>{name}</b> <small>{no}</small></span></a></dd></div>
+        <div><dt>Surface</dt><dd><a href="/catalog/#stone-{look["slab"]}">{swatch}<span><b>{name}</b> <small>{no}</small></span></a></dd></div>
         <div><dt>Edge</dt><dd>{look["edge"]}</dd></div>
         <div><dt>Pairs with</dt><dd>{look["pairs"]}</dd></div>
       </dl>
@@ -168,7 +168,7 @@ TEMPLATE = """<!DOCTYPE html>
     <img class="brand-logo brand-logo--ink" src="/assets/img/logo-ink-394.webp" alt="" width="197" height="147">
   </a>
   <nav class="site-nav" id="site-nav" aria-label="Primary">
-    <a href="/#collections">Collections</a>
+    <a href="/catalog/">Catalog</a>
     <a href="/inspirations/" aria-current="page">Inspirations</a>
     <a href="/#about">About Us</a>
     <a href="#contact">Contact</a>
@@ -221,7 +221,7 @@ TEMPLATE = """<!DOCTYPE html>
     <p data-reveal>Show us the room you saved and a showroom specialist will bring out the full slabs, so you can see the real veining, the edge and the color in daylight before anything is cut.</p>
     <div class="ix-close-actions" data-reveal>
       <a class="btn btn--solid btn--lg" href="/#showroom"><span>Find a Showroom</span></a>
-      <a class="btn btn--line btn--lg" href="/#collections"><span>Explore Collections</span></a>
+      <a class="btn btn--line btn--lg" href="/catalog/"><span>Explore the Catalog</span></a>
     </div>
   </div>
 </section>
@@ -238,7 +238,7 @@ TEMPLATE = """<!DOCTYPE html>
       </div>
       <div class="foot-col">
         <h4>Explore</h4>
-        <a href="/#collections">Collections</a>
+        <a href="/catalog/">Catalog</a>
         <a href="/inspirations/">Inspirations</a>
         <a href="#">Color Visualizer</a>
         <a href="#">Care &amp; Maintenance</a>
