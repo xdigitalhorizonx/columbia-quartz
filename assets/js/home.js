@@ -173,7 +173,7 @@
   }
   function dropBitmaps() {
     bmpGen++; bitmaps.forEach((b) => b.close()); bitmaps.clear(); decoding.clear();
-    lastDrawn = -1; needsDraw = true; canvasReady = false;
+    lastDrawn = -1; lastMix = -1; needsDraw = true; canvasReady = false;
   }
   function sizeCanvas() {
     const w = pin.clientWidth, h = pin.clientHeight, [iw, ih] = tall ? SRC.tall : SRC.wide;
@@ -184,10 +184,14 @@
     const sw = w / s, sh = h / s; crop = [(iw - sw) / 2, (ih - sh) / 2, sw, sh];
     dropBitmaps();
   }
+  // Decode outward from the playhead, the way it is heading first (AHEAD frames that side, WINDOW the other).
+  const AHEAD = 12;
+  let heading = 1, lastF = 0;
   function decodeAround(center) {
-    const g = bmpGen;
-    for (let d = 0; d <= WINDOW && decoding.size < MAX_DECODES; d++) {
-      for (const i of d ? [center + d, center - d] : [center]) {
+    const g = bmpGen, ahead = heading >= 0 ? AHEAD : WINDOW, behind = heading >= 0 ? WINDOW : AHEAD;
+    for (let d = 0; d <= Math.max(ahead, behind) && decoding.size < MAX_DECODES; d++) {
+      const fwd = d <= ahead ? center + heading * d : -1, back = d && d <= behind ? center - heading * d : -1;
+      for (const i of d ? [fwd, back] : [center]) {
         if (i < 0 || i >= N || !blobs[i] || bitmaps.has(i) || decoding.has(i) || decoding.size >= MAX_DECODES) continue;
         decoding.add(i);
         createImageBitmap(blobs[i], crop[0], crop[1], crop[2], crop[3], { resizeWidth: cw, resizeHeight: ch, resizeQuality: 'high' })
@@ -195,15 +199,34 @@
           .catch(() => {}).finally(() => decoding.delete(i));
       }
     }
-    bitmaps.forEach((b, i) => { if (Math.abs(i - center) > WINDOW + 2) { b.close(); bitmaps.delete(i); } });
+    bitmaps.forEach((b, i) => { const k = (i - center) * heading; if (k > AHEAD + 2 || k < -(WINDOW + 2)) { b.close(); bitmaps.delete(i); } });
   }
-  function drawFrame(idx) {
-    decodeAround(idx);
+  // f is fractional. When the camera creeps (the eased ends of each leg, where one frame would otherwise sit
+  // for several refreshes and then jump) the two frames either side are cross-faded by how far f sits between
+  // them, so the picture moves on every refresh. Neighbours there differ by a sliver, so the blend can't be seen.
+  // When it moves fast, neighbours differ more and a blend would double edges, so it draws crisp frames: at that
+  // speed a new frame arrives about every refresh anyway. speed is in frames per second.
+  const BLEND_FULL = 12, BLEND_NONE = 28;
+  let lastMix = -1, frameSpeed = 0;
+  function drawFrame(f, speed = 0) {
+    if (f !== lastF) { heading = f > lastF ? 1 : -1; lastF = f; }
+    const i0 = Math.floor(f), raw = f - i0, i1 = Math.min(N - 1, i0 + 1);
+    const k = 1 - smooth(BLEND_FULL, BLEND_NONE, speed), a = Math.round(raw) + (raw - Math.round(raw)) * k;
+    decodeAround(a > 0.5 ? i1 : i0);
+    if (bitmaps.has(i0) && bitmaps.has(i1)) {
+      const mix = i0 + Math.round(a * 32) / 32;            // 1/32 steps: invisible, and skips no-op redraws
+      if (mix === lastMix && !needsDraw) return;
+      ctx.globalAlpha = 1; ctx.drawImage(bitmaps.get(i0), 0, 0);
+      if (a >= 1 / 64 && i1 !== i0) { ctx.globalAlpha = a; ctx.drawImage(bitmaps.get(i1), 0, 0); ctx.globalAlpha = 1; }
+      lastMix = mix; lastDrawn = -1; needsDraw = false; canvasReady = true;
+      return;
+    }
+    const idx = Math.round(f);                              // a neighbour is still decoding: nearest frame, as before
     let j = -1;
     for (let d = 0; d < N && j < 0; d++) { if (bitmaps.has(idx - d)) j = idx - d; else if (bitmaps.has(idx + d)) j = idx + d; }
     if (j < 0 || (j === lastDrawn && !needsDraw)) return;
-    ctx.drawImage(bitmaps.get(j), 0, 0);
-    lastDrawn = j; needsDraw = false; canvasReady = true;
+    ctx.globalAlpha = 1; ctx.drawImage(bitmaps.get(j), 0, 0);
+    lastDrawn = j; lastMix = -1; needsDraw = false; canvasReady = true;
   }
 
   /* annotation callouts and name tags, in fractions of the hold frames (16:9 wide, 9:16 tall);
@@ -275,10 +298,11 @@
     const p = clamp(-r.top / story);                                     // the camera move and its copy
     const q = codaPx > 0 ? clamp((-r.top - story) / codaPx) : 1;          // the closing logo
     const gone = Math.max(0, -r.top - travel);                           // px the scene has scrolled away
-    const target = frameAt(p);
+    const target = frameAt(p), prevF = curF;
     curF = Math.abs(target - curF) > N / 3 ? target : damp(curF, target, 16, dt);
+    if (dt > 0) frameSpeed = damp(frameSpeed, Math.abs(curF - prevF) / dt, 12, dt);   // eased, so the blend never flickers
     if (!loadingStarted && p > 0) loadFrames();
-    drawFrame(Math.round(curF));
+    drawFrame(curF, frameSpeed);
 
     if (r.top === sceneKey && !needsDraw) return;
     sceneKey = r.top;

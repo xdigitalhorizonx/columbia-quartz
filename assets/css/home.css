@@ -304,7 +304,7 @@ html.motion .coda-mark::before {
   content: ""; position: absolute; inset: -62% -52%; z-index: -1;
   background: radial-gradient(closest-side, rgba(10, 9, 7, .6), rgba(10, 9, 7, .42) 42%, rgba(10, 9, 7, .16) 74%, rgba(10, 9, 7, 0));
 }
-.coda-logo { display: block; width: clamp(190px, min(25vw, 36svh), 400px); height: auto; }
+.coda-logo { display: block; width: clamp(228px, min(30vw, 43svh), 480px); height: auto; }
 html.motion [data-beat] [data-part], html.motion .beat--hero { will-change: transform, opacity; }
 html.motion .beat--band [data-part] { opacity: 0; }
 html.motion .beat a, html.motion .beat button { pointer-events: auto; }
@@ -520,7 +520,7 @@ html.paused *, html.paused *::before, html.paused *::after { animation-play-stat
   .plan-veil { display: none; }
   .scene-layer--plan::after { content: ""; position: absolute; inset: 25% 0 0; background: linear-gradient(180deg, rgba(10, 9, 7, 0), rgba(10, 9, 7, .8) 45%, rgba(10, 9, 7, .92)); }
   html.motion .scene { --story: 420; }
-  .coda-logo { width: clamp(170px, 54vw, 280px); }
+  .coda-logo { width: clamp(204px, 65vw, 336px); }
   html.motion .scene-layer--plan::after { display: none; }
   html.motion .scene-veil { opacity: var(--veil-tall, 1); background: linear-gradient(0deg, rgba(10, 9, 7, .92) 0%, rgba(10, 9, 7, .82) 34%, rgba(10, 9, 7, .45) 52%, rgba(10, 9, 7, 0) 68%), linear-gradient(180deg, rgba(10, 9, 7, .55) 0%, rgba(10, 9, 7, 0) 18%); }
   .beat--band { grid-template-columns: 1fr; padding-bottom: clamp(30px, 5vh, 56px); }
