@@ -33,7 +33,7 @@
     <img class="brand-logo brand-logo--ink" src="assets/img/logo-ink-394.webp" alt="" width="197" height="147">
   </a>
   <nav class="site-nav" id="site-nav" aria-label="Primary">
-    <a href="#collections">Collections</a>
+    <a href="/catalog/">Catalog</a>
     <a href="/inspirations/">Inspirations</a>
     <a href="#about">About Us</a>
     <a href="#contact">Contact</a>
@@ -186,7 +186,7 @@
       <h2 class="statement-text" data-scrub>Quartz engineered for the spaces where life <em>actually happens.</em></h2>
       <p class="statement-body" data-reveal>Every Columbia surface is a balance of strength and restraint: natural-looking patterns built to resist the wear of daily life, so the rooms you love stay beautiful for decades, not seasons.</p>
       <div class="statement-actions" data-reveal>
-        <a class="btn btn--line" href="#collections" data-magnetic><span>Browse Sample Catalog</span></a>
+        <a class="btn btn--line" href="/catalog/" data-magnetic><span>Browse Sample Catalog</span></a>
         <a class="btn btn--solid" href="#contact" data-magnetic><span>Book My In-Home Design Consultation</span></a>
         <a class="btn btn--line" href="/inspirations/" data-magnetic><span>Browse Ideas &amp; Inspirations</span></a>
       </div>
@@ -217,7 +217,7 @@
 </section>
 
 <!-- ============ COLLECTIONS ============ -->
-<section class="collections" id="collections" data-tone="ink" data-catalog>
+<section class="collections" id="collections" data-tone="ink">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="ico-gem" viewBox="0 0 24 24"><path d="M10.5 3 8 9l4 13 4-13-2.5-6" /> <path d="M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3z" /> <path d="M2 9h20" /></symbol><symbol id="ico-droplets" viewBox="0 0 24 24"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z" /> <path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97" /></symbol><symbol id="ico-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> <path d="m9 12 2 2 4-4" /></symbol><symbol id="ico-sparkles" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /> <path d="M20 2v4" /> <path d="M22 4h-4" /> <circle cx="4" cy="20" r="2" /></symbol><symbol id="ico-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol><symbol id="ico-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol><symbol id="ico-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol><symbol id="ico-open" viewBox="0 0 24 24"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /></symbol></defs></svg>
   <div class="wrap">
     <div class="sec-head">
@@ -228,73 +228,40 @@
       <p class="catalog-lede" data-reveal>Every stone is polished, 3 cm thick and cut as a jumbo 138″ × 79″ slab. Open any stone to see it up close and in a finished room.</p>
     </div>
 
-    <div class="catalog-bar" data-reveal>
-      <div class="catalog-filter" role="group" aria-label="Filter stones by look">
-        <button type="button" data-look="all" aria-pressed="true">All</button>
-        <button type="button" data-look="Warm veined" aria-pressed="false">Warm veined</button>
-        <button type="button" data-look="Soft white" aria-pressed="false">Soft white</button>
-        <button type="button" data-look="Statement" aria-pressed="false">Statement</button>
-      </div>
-      <p class="catalog-status" data-catalog-status aria-live="polite">Showing all 8 stones</p>
-    </div>
-
-    <div class="cards stone-grid" data-catalog-grid data-spotlight>
+    <div class="cards stone-grid" data-spotlight>
         <article class="card stone-card" data-stone="lx" data-look="Warm veined" data-reveal>
-          <a class="stone-open" href="#stone-lx" data-open aria-label="View LX: photos and specifications">
+          <a class="stone-open" href="/catalog/#stone-lx" aria-label="View LX: photos and specifications">
             <div class="card-media"><img src="assets/img/catalog/lx-thumb-640.webp" srcset="assets/img/catalog/lx-thumb-640.webp 640w, assets/img/catalog/lx-thumb-1200.webp 1200w" sizes="(max-width: 640px) 50vw, (max-width: 1100px) 33vw, 25vw" alt="LX quartz, polished slab" loading="lazy" decoding="async" width="640" height="800"><span class="card-view" aria-hidden="true">View stone <svg class="ico"><use href="#ico-open"/></svg></span></div>
             <div class="card-meta"><h4>LX</h4><span>No. 01</span></div>
             <p>Ivory ground with fine gold and taupe veins on the diagonal.</p>
           </a>
         </article>
         <article class="card stone-card" data-stone="heritage" data-look="Warm veined" data-reveal style="--d:0.06s">
-          <a class="stone-open" href="#stone-heritage" data-open aria-label="View Heritage: photos and specifications">
+          <a class="stone-open" href="/catalog/#stone-heritage" aria-label="View Heritage: photos and specifications">
             <div class="card-media"><img src="assets/img/catalog/heritage-thumb-640.webp" srcset="assets/img/catalog/heritage-thumb-640.webp 640w, assets/img/catalog/heritage-thumb-1200.webp 1200w" sizes="(max-width: 640px) 50vw, (max-width: 1100px) 33vw, 25vw" alt="Heritage quartz, polished slab" loading="lazy" decoding="async" width="640" height="800"><span class="card-view" aria-hidden="true">View stone <svg class="ico"><use href="#ico-open"/></svg></span></div>
             <div class="card-meta"><h4>Heritage</h4><span>No. 02</span></div>
             <p>Bright white with long, gold-threaded veins in calm lines.</p>
           </a>
         </article>
         <article class="card stone-card" data-stone="surface-elite" data-look="Warm veined" data-reveal style="--d:0.12s">
-          <a class="stone-open" href="#stone-surface-elite" data-open aria-label="View Surface Elite: photos and specifications">
+          <a class="stone-open" href="/catalog/#stone-surface-elite" aria-label="View Surface Elite: photos and specifications">
             <div class="card-media"><img src="assets/img/catalog/surface-elite-thumb-640.webp" srcset="assets/img/catalog/surface-elite-thumb-640.webp 640w, assets/img/catalog/surface-elite-thumb-1200.webp 1200w" sizes="(max-width: 640px) 50vw, (max-width: 1100px) 33vw, 25vw" alt="Surface Elite quartz, polished slab" loading="lazy" decoding="async" width="640" height="800"><span class="card-view" aria-hidden="true">View stone <svg class="ico"><use href="#ico-open"/></svg></span></div>
             <div class="card-meta"><h4>Surface Elite</h4><span>No. 03</span></div>
             <p>Warm white with flowing taupe bands that sweep across the slab.</p>
           </a>
         </article>
         <article class="card stone-card" data-stone="polaris" data-look="Soft white" data-reveal style="--d:0.18s">
-          <a class="stone-open" href="#stone-polaris" data-open aria-label="View Polaris: photos and specifications">
+          <a class="stone-open" href="/catalog/#stone-polaris" aria-label="View Polaris: photos and specifications">
             <div class="card-media"><img src="assets/img/catalog/polaris-thumb-640.webp" srcset="assets/img/catalog/polaris-thumb-640.webp 640w, assets/img/catalog/polaris-thumb-1200.webp 1200w" sizes="(max-width: 640px) 50vw, (max-width: 1100px) 33vw, 25vw" alt="Polaris quartz, polished slab" loading="lazy" decoding="async" width="640" height="800"><span class="card-view" aria-hidden="true">View stone <svg class="ico"><use href="#ico-open"/></svg></span></div>
             <div class="card-meta"><h4>Polaris</h4><span>No. 04</span></div>
             <p>Clean white with a fine, branching web of charcoal veins.</p>
           </a>
         </article>
-        <article class="card stone-card" data-stone="prestige" data-look="Soft white" data-reveal>
-          <a class="stone-open" href="#stone-prestige" data-open aria-label="View Prestige: photos and specifications">
-            <div class="card-media"><img src="assets/img/catalog/prestige-thumb-640.webp" srcset="assets/img/catalog/prestige-thumb-640.webp 640w, assets/img/catalog/prestige-thumb-1200.webp 1200w" sizes="(max-width: 640px) 50vw, (max-width: 1100px) 33vw, 25vw" alt="Prestige quartz, polished slab" loading="lazy" decoding="async" width="640" height="800"><span class="card-view" aria-hidden="true">View stone <svg class="ico"><use href="#ico-open"/></svg></span></div>
-            <div class="card-meta"><h4>Prestige</h4><span>No. 05</span></div>
-            <p>Cool white with sparse, long grey veins and plenty of quiet space.</p>
-          </a>
-        </article>
-        <article class="card stone-card" data-stone="summit" data-look="Soft white" data-reveal style="--d:0.06s">
-          <a class="stone-open" href="#stone-summit" data-open aria-label="View Summit: photos and specifications">
-            <div class="card-media"><img src="assets/img/catalog/summit-thumb-640.webp" srcset="assets/img/catalog/summit-thumb-640.webp 640w, assets/img/catalog/summit-thumb-1200.webp 1200w" sizes="(max-width: 640px) 50vw, (max-width: 1100px) 33vw, 25vw" alt="Summit quartz, polished slab" loading="lazy" decoding="async" width="640" height="800"><span class="card-view" aria-hidden="true">View stone <svg class="ico"><use href="#ico-open"/></svg></span></div>
-            <div class="card-meta"><h4>Summit</h4><span>No. 06</span></div>
-            <p>Soft white with drifting grey clouds and fine veining.</p>
-          </a>
-        </article>
-        <article class="card stone-card" data-stone="metropolitan" data-look="Statement" data-reveal style="--d:0.12s">
-          <a class="stone-open" href="#stone-metropolitan" data-open aria-label="View Metropolitan: photos and specifications">
-            <div class="card-media"><img src="assets/img/catalog/metropolitan-thumb-640.webp" srcset="assets/img/catalog/metropolitan-thumb-640.webp 640w, assets/img/catalog/metropolitan-thumb-1200.webp 1200w" sizes="(max-width: 640px) 50vw, (max-width: 1100px) 33vw, 25vw" alt="Metropolitan quartz, polished slab" loading="lazy" decoding="async" width="640" height="800"><span class="card-view" aria-hidden="true">View stone <svg class="ico"><use href="#ico-open"/></svg></span></div>
-            <div class="card-meta"><h4>Metropolitan</h4><span>No. 07</span></div>
-            <p>Deep black crossed by crisp white veins that fork like lightning.</p>
-          </a>
-        </article>
-        <article class="card stone-card" data-stone="tuscan" data-look="Statement" data-reveal style="--d:0.18s">
-          <a class="stone-open" href="#stone-tuscan" data-open aria-label="View Tuscan: photos and specifications">
-            <div class="card-media"><img src="assets/img/catalog/tuscan-thumb-640.webp" srcset="assets/img/catalog/tuscan-thumb-640.webp 640w, assets/img/catalog/tuscan-thumb-1200.webp 1200w" sizes="(max-width: 640px) 50vw, (max-width: 1100px) 33vw, 25vw" alt="Tuscan quartz, polished slab" loading="lazy" decoding="async" width="640" height="800"><span class="card-view" aria-hidden="true">View stone <svg class="ico"><use href="#ico-open"/></svg></span></div>
-            <div class="card-meta"><h4>Tuscan</h4><span>No. 08</span></div>
-            <p>Honey and amber tones with deep golden veins and a warm glow.</p>
-          </a>
-        </article>
+    </div>
+
+    <div class="catalog-more" data-reveal>
+      <span>Showing 4 of 8 stones</span>
+      <a class="btn btn--solid" href="/catalog/" data-magnetic><span>View all 8 stones</span></a>
     </div>
 
     <ul class="catalog-traits" data-reveal>
@@ -385,7 +352,7 @@
       </div>
       <div class="foot-col">
         <h4>Explore</h4>
-        <a href="#">Collections</a>
+        <a href="/catalog/">Catalog</a>
         <a href="/inspirations/">Inspirations</a>
         <a href="#">Color Visualizer</a>
         <a href="#">Care &amp; Maintenance</a>
@@ -420,6 +387,5 @@
 
 <script src="assets/vendor/lenis.min.js" defer></script>
 <script src="assets/js/home.js?v=9" defer></script>
-<script src="assets/js/catalog.js?v=1" defer></script>
 </body>
 </html>

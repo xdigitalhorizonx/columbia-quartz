@@ -44,7 +44,7 @@
   const tabs = [...root.querySelectorAll('[data-look]')];
   const status = root.querySelector('[data-catalog-status]');
   const icon = (id) => `<svg class="ico" aria-hidden="true"><use href="#ico-${id}"/></svg>`;
-  const src = (slug, v, w) => `assets/img/catalog/${slug}-${v}-${w}.webp`;
+  const src = (slug, v, w) => `/assets/img/catalog/${slug}-${v}-${w}.webp`;
 
   /* ---------- filter ---------- */
   function filter(look) {
@@ -75,7 +75,7 @@
         <ul class="stone-traits">${TRAITS.map(([id, t, d]) => `<li>${icon(id)}<div><b>${t}</b><span>${d}</span></div></li>`).join('')}</ul>
         <div class="stone-actions">
           <a class="btn btn--solid" href="#contact" data-close-link><span>Request a sample</span></a>
-          <a class="btn btn--line" href="#showroom" data-close-link><span>See it in the showroom</span></a>
+          <a class="btn btn--line" href="/#showroom" data-close-link><span>See it in the showroom</span></a>
         </div>
         <nav class="stone-nav" aria-label="Other stones">
           <button type="button" data-step="-1">${icon('chevron-left')}<span data-prev></span></button>
