@@ -22,6 +22,9 @@ ROOM_LABEL = {"kitchens": "Kitchens", "baths": "Baths", "beyond": "Beyond the ki
 ARROW = '<svg viewBox="0 0 22 9" aria-hidden="true"><path d="M0 4.5h20M16 1l4 3.5-4 3.5"/></svg>'
 
 
+
+IMG_V = "2"   # bump when the photos change: /assets/ is cached for 7 days by URL
+
 def strip(s):
     return re.sub(r"<[^>]+>", "", html.unescape(s))
 
@@ -38,11 +41,11 @@ def variants(look_id):
 
 def img_tag(look, sizes, eager=False):
     vs = variants(look["id"])
-    srcset = ", ".join(f"/assets/img/inspirations/{look['id']}-{w}.webp {w}w" for w, _ in vs)
+    srcset = ", ".join(f"/assets/img/inspirations/{look['id']}-{w}.webp?v={IMG_V} {w}w" for w, _ in vs)
     mid = vs[min(1, len(vs) - 1)]
     w, h = vs[-1][1]
     load = 'fetchpriority="high"' if eager else 'loading="lazy"'
-    return (f'<img src="/assets/img/inspirations/{look["id"]}-{mid[0]}.webp" srcset="{srcset}" sizes="{sizes}" '
+    return (f'<img src="/assets/img/inspirations/{look["id"]}-{mid[0]}.webp?v={IMG_V}" srcset="{srcset}" sizes="{sizes}" '
             f'width="{w}" height="{h}" alt="{look["alt"]}" {load} decoding="async">')
 
 
@@ -52,7 +55,7 @@ def look_html(n, look, in_pair=False):
     cls = "look" if in_pair else f'look look--{layout}' + (" look--flip" if look.get("flip") else "")
     x, y = look.get("pin", (50, 60))
     tag_side = " to-left" if x > 58 else ""
-    swatch = f'<span class="swatch" style="--s:url(/assets/img/slab-{look["slab"]}.jpg)" aria-hidden="true"></span>'
+    swatch = f'<span class="swatch" style="--s:url(/assets/img/catalog/{look["slab"]}-thumb-640.webp)" aria-hidden="true"></span>'
     notes = "".join(f"<li>{t}</li>" for t in look["notes"])
     intro = (f'<p class="look-no" data-reveal><span>No. {n:02d}</span> {ROOM_LABEL[look["chapter"]]}</p>\n'
              f'      <h3 class="look-title" data-words>{look["title"]}</h3>\n'
@@ -64,7 +67,7 @@ def look_html(n, look, in_pair=False):
     <figure class="look-media" style="--ar:{look["ar"]}" data-wipe>
       {img_tag(look, SIZES[layout])}
       <button class="pin" type="button" style="--x:{x}%;--y:{y}%" aria-expanded="false" aria-controls="pin-{look["id"]}" aria-label="Show the surface in this photo" data-pin><i></i></button>
-      <a class="pin-tag{tag_side}" id="pin-{look["id"]}" href="/#collections" style="--x:{x}%;--y:{y}%">{swatch}<span><b>{name}</b><small>{no}</small></span></a>
+      <a class="pin-tag{tag_side}" id="pin-{look["id"]}" href="/#stone-{look["slab"]}" style="--x:{x}%;--y:{y}%">{swatch}<span><b>{name}</b><small>{no}</small></span></a>
     </figure>
     <div class="look-body">
       {intro}
@@ -73,7 +76,7 @@ def look_html(n, look, in_pair=False):
         <ol>{notes}</ol>
       </div>
       <dl class="look-spec" data-reveal>
-        <div><dt>Surface</dt><dd><a href="/#collections">{swatch}<span><b>{name}</b> <small>{no}</small></span></a></dd></div>
+        <div><dt>Surface</dt><dd><a href="/#stone-{look["slab"]}">{swatch}<span><b>{name}</b> <small>{no}</small></span></a></dd></div>
         <div><dt>Edge</dt><dd>{look["edge"]}</dd></div>
         <div><dt>Pairs with</dt><dd>{look["pairs"]}</dd></div>
       </dl>
@@ -108,8 +111,8 @@ def contents_html():
     for ch in CHAPTERS:
         rows = []
         for l in [l for l in LOOKS if l["chapter"] == ch["id"]]:
-            peek = f'/assets/img/inspirations/{l["id"]}-{variants(l["id"])[0][0]}.webp'
-            rows.append(f'<li><a href="#{l["id"]}" data-peek="{peek}"><span>{n:02d}</span><b>{strip(l["title"])}</b><small>{SLABS[l["slab"]][0].replace("Calacatta ", "")}</small></a></li>')
+            peek = f'/assets/img/inspirations/{l["id"]}-{variants(l["id"])[0][0]}.webp?v={IMG_V}'
+            rows.append(f'<li><a href="#{l["id"]}" data-peek="{peek}"><span>{n:02d}</span><b>{strip(l["title"])}</b><small>{SLABS[l["slab"]][0]}</small></a></li>')
             n += 1
         out.append(f'<div class="contents-group" data-reveal><h2><i>{ch["no"]}</i>{strip(ch["title"])}</h2><ol>{"".join(rows)}</ol></div>')
     return "\n      ".join(out)

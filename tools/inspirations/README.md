@@ -10,8 +10,11 @@ python tools/inspirations/build_page.py
 ## The photography
 
 Thirteen rooms, each showing one real Columbia slab. Every room was generated with
-`google/nano-banana-pro` on Replicate (2K), with that slab's product photo
-(`assets/img/slab-*.jpg`) passed as the stone reference, so the countertop matches the real surface.
+`google/nano-banana-pro` on Replicate (2K), with that slab's product photo passed as the stone reference, so the countertop matches the real surface.
+
+2026-12-10: the catalog changed to eight new stones. Each room was re-shot as an edit of its old master,
+with the new stone's catalog slab photo (`assets/img/catalog/<slug>-thumb`) as the reference.
+The stone swap jobs are in `C:\dev\columbia-quartz-source\inspirations\swap-2026-12\`.
 
 - Model chosen by a bake-off on the same prompt: Nano Banana Pro read as a real photo; Flux 2 Max and
   Seedream 4.5 looked rendered (warm grading, plastic stone).

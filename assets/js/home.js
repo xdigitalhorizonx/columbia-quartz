@@ -112,7 +112,7 @@
   // Choreography (scene progress 0..1). One continuous camera move in three legs (render_move.py):
   // [start, end, first frame, last frame]. Leg 1 starts with the first scroll: the plan still hands over to
   // the frames at once (frame 0 is the same picture) and lands on the island's edge, where the edge copy and
-  // callouts hold; leg 2 glides across to the LX Noir sink run, leg 3 pulls back to the whole kitchen. Each
+  // callouts hold; leg 2 glides across to the Polaris sink run, leg 3 pulls back to the whole kitchen. Each
   // stop swaps in its 4K still (data-hold in index.html) and shows the stones' name tags.
   const LEGS = [[0.0093, 0.2333, 0, 119], [0.3833, 0.5833, 119, 191], [0.6833, 0.9167, 191, 287]];
   const PLAN_OUT = [0.0047, 0.0117], SHADE_OUT = [0, 0.056];
