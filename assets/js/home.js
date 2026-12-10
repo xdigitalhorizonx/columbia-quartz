@@ -382,6 +382,7 @@
     [['p', 0.6833, 0.6], ['p', 0.9167, 2.9], ['p', 1, 0.7], ['q', 0.66, 1.2]],         // back to the whole kitchen, logo in
   ];
   const BACK = 0.8;                         // playing back up is a little quicker
+  const SPEED = 1.15;                       // every play runs this much faster than the PATH seconds
   const QUIET_MS = 240, SETTLE_MS = 450;     // a new flick needs a pause in the wheel stream, and the stop a beat
   const easePlay = (k) => 0.75 * k + 0.25 * (1 - Math.cos(Math.PI * k)) / 2;   // nearly even, softened at the ends
   let play = null, lastWheel = 0, settledAt = 0;
@@ -426,12 +427,12 @@
         ys.push(b2); ts.push(ts[ts.length - 1] + BACK * sec * (a - b2) / Math.max(1, y1 - y0));
       }
     }
-    const total = Math.max(0.4, ts[ts.length - 1]);
+    const total = Math.max(0.4, ts[ts.length - 1] / SPEED);
     play = { ys, ts, total, t0: performance.now() };
   }
   function tickPlay(t) {
     if (!play) return;
-    const k = clamp((t - play.t0) / (play.total * 1000)), at = easePlay(k) * play.total, { ys, ts } = play;
+    const k = clamp((t - play.t0) / (play.total * 1000)), at = easePlay(k) * play.total * SPEED, { ys, ts } = play;
     let j = 1; while (j < ts.length - 1 && ts[j] < at) j++;
     const f = ts[j] > ts[j - 1] ? clamp((at - ts[j - 1]) / (ts[j] - ts[j - 1])) : 1;
     setScroll(ys[j - 1] + (ys[j] - ys[j - 1]) * f);
