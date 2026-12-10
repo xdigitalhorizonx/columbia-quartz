@@ -16,8 +16,8 @@
       "destination": "/api/qr"
     },
     {
-      "source": "/qr/:slug*",
-      "destination": "/api/qr?slug=:slug*"
+      "source": "/qr/:path(.*)",
+      "destination": "/api/qr?slug=:path"
     }
   ]
 }
