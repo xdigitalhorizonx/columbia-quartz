@@ -169,8 +169,34 @@ prefs.compute_device_type = 'OPTIX'; prefs.get_devices()
 for d in prefs.devices: d.use = d.type == 'OPTIX'
 scene.cycles.device = 'GPU'
 os.makedirs(OUT, exist_ok=True)
+# --box x0,x1,y0,y1,z0,z1: render only where that world-space box lands in each frame (a patch render, for a
+# change confined to a few props: tools/scene/patch_frames.py blends it into the existing frames). Frames where
+# the box is off screen are skipped.
+BOX = [float(v) for v in opt['box'].split(',')] if 'box' in opt else None
+# --holdout Bowl,Lemon: objects (name prefixes) cut out of a patch render as transparent holes, so the patch
+# never replaces them; they still cast their shadows. For props whose simulation does not replay identically.
+if BOX:
+    scene.render.film_transparent = True
+    for o in scene.objects:
+        if any(o.name.startswith(n) for n in opt.get('holdout', '').split(',') if n): o.is_holdout = True
+def box_border():
+    import itertools
+    pts = [world_to_camera_view(scene, cam, Vector((x, y, z))) for x, y, z in itertools.product(BOX[0:2], BOX[2:4], BOX[4:6])]
+    if all(q.z <= 0 for q in pts): return None                   # behind the camera
+    if any(q.z <= 0 for q in pts): return (0.0, 1.0, 0.0, 1.0)
+    xs, ys = [q.x for q in pts], [q.y for q in pts]
+    pad = 0.02
+    b = (max(0.0, min(xs) - pad), min(1.0, max(xs) + pad), max(0.0, min(ys) - pad), min(1.0, max(ys) + pad))
+    return b if b[0] < b[1] and b[2] < b[3] else None
 for f in FRAMES:
     pose(f)
+    if BOX:
+        b = box_border()
+        if b is None:
+            print('FRAME_SKIP', f, flush=True); continue
+        scene.render.use_border, scene.render.use_crop_to_border = True, False
+        scene.render.border_min_x, scene.render.border_max_x, scene.render.border_min_y, scene.render.border_max_y = b
+        print('BORDER', f, ','.join(f'{v:.4f}' for v in b), flush=True)
     scene.render.filepath = os.path.join(OUT, f'{f:03d}.png')
     bpy.ops.render.render(write_still=True)
     print('FRAME_DONE', f, flush=True)

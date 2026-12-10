@@ -701,9 +701,12 @@ pp_.inputs['Coat Weight'].default_value = 0.6; pp_.inputs['Coat Roughness'].defa
 ph = math_node(pn_, pl_, 'ADD', noise(pn_, pl_, 420, 3), math_node(pn_, pl_, 'MULTIPLY', pfoot, noise(pn_, pl_, 1500, 2)))
 pl_.new(bump(pn_, pl_, ph, 0.025, 0.0002), pp_.inputs['Normal'])
 
+SAUCER = 0.88                      # radial scale of the saucer profile (12.7 cm -> 11.2 cm)
+
 def cup(name, x, y, rz):
-    saucer = lathe(name + ' saucer', [(0, 0), (0.033, 0), (0.037, 0.003), (0.05, 0.006), (0.061, 0.0115),
-                                       (0.0635, 0.0145), (0.062, 0.0155), (0.047, 0.0105), (0.024, 0.0075), (0, 0.0075)], porcelain)
+    # an 11.2 cm espresso saucer: two of them fit side by side inside the tray's 24.8 cm floor, clear of its rim
+    saucer = lathe(name + ' saucer', [(r * SAUCER, z) for r, z in [(0, 0), (0.033, 0), (0.037, 0.003), (0.05, 0.006), (0.061, 0.0115),
+                                       (0.0635, 0.0145), (0.062, 0.0155), (0.047, 0.0105), (0.024, 0.0075), (0, 0.0075)]], porcelain)
     place(saucer, x, y, TRAY_TOP)
     seat(saucer, TRAY_TOP)
     body = lathe(name, [(0, 0), (0.0185, 0), (0.0205, 0.004), (0.0285, 0.018), (0.0325, 0.038), (0.0335, 0.056),
@@ -720,8 +723,10 @@ def cup(name, x, y, rz):
     body.rotation_euler.z = rz
     return body
 
-cup('Cup A', -0.126, -0.2, math.radians(-35))
-cup('Cup B', -0.205, -0.305, math.radians(-55))
+# on one diagonal through the tray's centre, 58 mm out each way: saucer edges stay 10 mm inside the tray floor
+# and 4 mm apart (before, Cup A's saucer ran 2.5 mm through the rim)
+cup('Cup A', TRAY[0] + 0.0348, TRAY[1] + 0.0464, math.radians(-35))
+cup('Cup B', TRAY[0] - 0.0348, TRAY[1] - 0.0464, math.radians(-55))
 
 
 # ---------- leaves: real leaf scans (ambientCG Leaf001) on modelled leaf outlines ----------

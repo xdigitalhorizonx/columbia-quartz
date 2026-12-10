@@ -82,3 +82,20 @@ sharp 4K render; each stop's frame is the same picture as its still, so the hand
 - Closing logo: extra scroll after the story (`--coda` on `.scene` in `home.css`, in vh; the story's own
   length is `--story`), so the story's timing never changes with it. Its choreography is `CODA_*` in
   `home.js`.
+
+## Patching a few props without a full re-render
+
+The lemons (rigid-body) and the napkin (cloth) don't settle identically on every rebuild, so a rebuilt scene
+differs from the shipped frames in more than the change you made. To change only a few props:
+
+```bash
+# render only where a world-space box lands in each frame; Bowl/Lemon/Napkin cut out as transparent holes
+"$B" -b $SRC/scene.blend --python tools/scene/render_move.py -- --cam wide --res 1920x1080 --frames 0-287 \
+     --samples 256 --box x0,x1,y0,y1,z0,z1 --holdout Bowl,Lemon,Napkin --out $SRC/renders/patch/wide
+# blend each patch into the shipped WebP, only where the picture changed (feathered, clear of the holes)
+python tools/scene/patch_frames.py $SRC/renders/patch/wide assets/scene/d 84
+```
+
+Stills: run `patch_frames.py` once per size with `--map 000=plan-3840.webp,119=elevation-3840.webp,...`.
+2026-12-10: used to move the two espresso saucers fully inside the tray (Cup A's saucer ran through its rim),
+box `-0.43,-0.02,-0.50,-0.10,0.92,0.99`.
