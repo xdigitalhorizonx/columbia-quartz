@@ -161,12 +161,12 @@
   let blobs = [], bitmaps = new Map(), decoding = new Set(), loadGen = 0, bmpGen = 0, loadingStarted = false;
   let curF = 0, lastDrawn = -1, needsDraw = true, canvasReady = false, cw = 0, ch = 0, crop = [0, 0, 1, 1];
 
-  function frameOrder() {                    // the stops first, then leg by leg, each coarse to fine
+  function frameOrder() {                    // the stops first, then every leg coarse, then finer and finer
     const order = [], seen = new Set();
     const add = (i) => { if (i < N && !seen.has(i)) { seen.add(i); order.push(i); } };
     const legs = LEGS.map((l) => [BASE[l[2]], l[3] >= KMAX ? N - 1 : BASE[l[3]]]);
     legs.forEach(([a, b]) => { add(a); add(b); });
-    for (const [f0, f1] of legs) for (let s = 64; s >= 1; s >>= 1) for (let i = f0; i <= f1; i += s) add(i);
+    for (let s = 64; s >= 1; s >>= 1) for (const [f0, f1] of legs) for (let i = f0; i <= f1; i += s) add(i);   // all legs coarse first
     return order;
   }
   function loadFrames() {
