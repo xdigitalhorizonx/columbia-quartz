@@ -99,3 +99,17 @@ python tools/scene/patch_frames.py $SRC/renders/patch/wide assets/scene/d 84
 Stills: run `patch_frames.py` once per size with `--map 000=plan-3840.webp,119=elevation-3840.webp,...`.
 2026-12-10: used to move the two espresso saucers fully inside the tray (Cup A's saucer ran through its rim),
 box `-0.43,-0.02,-0.50,-0.10,0.92,0.99`.
+
+## Dense scroll sequence (2026-12-11, live)
+
+The hero now plays 1028 pictures per framing (`assets/scene/w/NNNN.webp` 1920x1080, `assets/scene/t/` 720x1280),
+spaced so nothing on screen moves more than ~10 px between neighbours. Camera frames 0..287 still drive LEGS,
+stops and copy timing in home.js; STEPS maps them to pictures.
+
+1. `motion_probe.py` (blender, per framing) -> `motion-{wide,tall}.txt`: px of motion per camera step.
+2. `dense_steps.py [budget]` -> `steps.json` (paste into home.js STEPS; STEP_PX comes from motion.json).
+3. `render_dense.sh` -> renders stills + both sequences (resumable: re-run skips finished pictures).
+4. `warp_table.py` (per framing) -> `assets/scene/warp-{wide,tall}.json`: per-picture affine + fit residual;
+   home.js warps decoded pictures to the playhead and only cross-fades pairs with a small residual.
+5. `export_dense.py` -> vignette + WebP into w/, t/ and the stills.
+`export_frames.py` is the old 288-frame path (d/, m/), kept for reference.

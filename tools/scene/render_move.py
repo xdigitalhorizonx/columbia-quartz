@@ -23,6 +23,14 @@ TOTAL = sum(n for _, n in LEGS)
 HOLDS = (0, 119, 191, 287)
 spec = opt.get('frames', f'0-{TOTAL - 1}')
 FRAMES = list(range(int(spec.split('-')[0]), int(spec.split('-')[1]) + 1)) if '-' in spec else [int(x) for x in spec.split(',')]
+# --steps steps.json: render the dense scroll sequence instead (dense_steps.py): picture i sits at camera frame
+# KS[i]; files are named by picture index, 4 digits. --frames then picks picture indices (a-b), for resuming.
+NAMES = None
+if 'steps' in opt:
+    steps = json.load(open(opt['steps']))
+    KS = [k + j / n for k, n in enumerate(steps) for j in range(n)] + [float(len(steps))]
+    idx = list(range(int(spec.split('-')[0]), int(spec.split('-')[1]) + 1)) if 'frames' in opt else list(range(len(KS)))
+    FRAMES, NAMES = [KS[i] for i in idx], [f'{i:04d}' for i in idx]
 
 TOP_Z, EDGE, Y0 = 0.92, 0.10, -0.55
 RX0 = -3.25
@@ -188,7 +196,9 @@ def box_border():
     pad = 0.02
     b = (max(0.0, min(xs) - pad), min(1.0, max(xs) + pad), max(0.0, min(ys) - pad), min(1.0, max(ys) + pad))
     return b if b[0] < b[1] and b[2] < b[3] else None
-for f in FRAMES:
+for n_, f in enumerate(FRAMES):
+    name = NAMES[n_] if NAMES else f'{f:03d}'
+    if NAMES and os.path.exists(os.path.join(OUT, name + '.png')): continue      # resume
     pose(f)
     if BOX:
         b = box_border()
@@ -197,7 +207,7 @@ for f in FRAMES:
         scene.render.use_border, scene.render.use_crop_to_border = True, False
         scene.render.border_min_x, scene.render.border_max_x, scene.render.border_min_y, scene.render.border_max_y = b
         print('BORDER', f, ','.join(f'{v:.4f}' for v in b), flush=True)
-    scene.render.filepath = os.path.join(OUT, f'{f:03d}.png')
+    scene.render.filepath = os.path.join(OUT, name + '.png')
     bpy.ops.render.render(write_still=True)
     print('FRAME_DONE', f, flush=True)
 print('RENDER_OK', CAM, len(FRAMES))

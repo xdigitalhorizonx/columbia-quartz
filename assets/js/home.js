@@ -140,9 +140,22 @@
 
   // Frames arrive as encoded blobs, leg by leg. Only a small window around the playhead is decoded, off the
   // main thread, into canvas-sized ImageBitmaps, so a draw is a plain blit.
-  const N = +canvas.dataset.frames;
+  // The camera path counts in camera frames 0..287 (LEGS, stops, curF). The pictures are denser: camera step
+  // k -> k+1 is split into STEPS[k] evenly spaced pictures, so nothing on screen moves more than ~10 px between
+  // neighbours (tools/scene/dense_steps.py writes the table from the camera path; render_move.py --steps renders it).
+  const STEPS = [2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,7,7,7,7,7,7,7,7,7,7,7,7,7,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,5,5,5,5,5,5,5,5,5,4,4,4,4,4,4,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,3,3,3,3,3,3,3,3,3,3,3,3,3,3];
+  const KMAX = STEPS.length, BASE = [0];
+  STEPS.forEach((n, k) => BASE.push(BASE[k] + n));
+  const N = BASE[KMAX] + 1;                                   // pictures
+  // STEP_PX[k]: the most anything on screen moves over camera step k, in px (1920-wide 16:9 or 720-wide 9:16,
+  // whichever is more); PX[i] is the running total at picture i, so PX[j] - PX[i] is how far apart two pictures are.
+  const STEP_PX = [11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,10,10,10,10,10,10,10,10,10,10,13,13,13,14,14,14,14,15,15,15,15,16,16,16,17,17,17,18,18,18,18,19,19,21,21,21,22,22,22,23,23,23,23,24,24,24,24,24,24,24,25,25,25,25,25,25,25,26,26,26,26,26,26,26,26,69,69,68,68,67,66,66,65,64,64,63,62,60,60,59,59,59,59,59,58,58,58,58,57,57,56,56,56,55,55,55,54,54,54,53,53,52,52,52,51,51,50,50,49,49,48,48,47,47,46,45,32,32,32,31,31,30,30,29,29,29,28,28,28,28,27,27,27,26,26,26,26,27,27,27,27,27,27,27,26,26,27,27,27,27,28,28,28,28,28,44,44,45,45,45,45,46,46,46,46,45,45,45,45,45,45,45,45,44,44,44,44,43,43,43,43,42,42,42,42,42,41,41,41,40,40,40,40,39,39,39,38,38,38,37,37,37,36,36,36,35,35,34,34,34,33,33,33,32,32,32,31,31,30,30,29,28,28,27,27,27,26,26,26,26,25,25,24];
+  const PX = [0];
+  STEPS.forEach((n, k) => { for (let j = 0; j < n; j++) PX.push(PX[PX.length - 1] + STEP_PX[k] / n); });
+  const picAt = (k) => { const i = Math.min(KMAX - 1, Math.floor(k)); return BASE[i] + (k - i) * STEPS[i]; };
+  if (+canvas.dataset.frames !== N) console.warn('scene: data-frames', canvas.dataset.frames, '!= pictures', N);
   const SRC = { wide: canvas.dataset.sizeWide.split('x').map(Number), tall: canvas.dataset.sizeTall.split('x').map(Number) };
-  const WINDOW = 7, MAX_DECODES = 1;   // one decode at a time: parallel decodes hitch the main thread on a fast scroll
+  const WINDOW = 7, MAX_DECODES = 2;   // two decodes in flight: decoding runs off the main thread, more hitches it
   const SAVE_DATA = !!(navigator.connection && navigator.connection.saveData);   // keep the stills, skip the sequence
   let tall = isTall();
   let blobs = [], bitmaps = new Map(), decoding = new Set(), loadGen = 0, bmpGen = 0, loadingStarted = false;
@@ -151,8 +164,9 @@
   function frameOrder() {                    // the stops first, then leg by leg, each coarse to fine
     const order = [], seen = new Set();
     const add = (i) => { if (i < N && !seen.has(i)) { seen.add(i); order.push(i); } };
-    LEGS.forEach((l) => { add(l[2]); add(l[3]); });
-    for (const [, , f0, f1] of LEGS) for (let s = 32; s >= 1; s >>= 1) for (let i = f0; i <= f1; i += s) add(i);
+    const legs = LEGS.map((l) => [BASE[l[2]], l[3] >= KMAX ? N - 1 : BASE[l[3]]]);
+    legs.forEach(([a, b]) => { add(a); add(b); });
+    for (const [f0, f1] of legs) for (let s = 64; s >= 1; s >>= 1) for (let i = f0; i <= f1; i += s) add(i);
     return order;
   }
   function loadFrames() {
@@ -160,11 +174,17 @@
     if (SAVE_DATA) return;
     const gen = ++loadGen, dir = tall ? canvas.dataset.framesTall : canvas.dataset.framesWide;
     blobs = new Array(N); dropBitmaps();
+    warp = null;
+    fetch(`${canvas.dataset.warp}${tall ? 'tall' : 'wide'}.json?v=${canvas.dataset.rev}`).then((r) => (r.ok ? r.json() : null))
+      .then((w) => {
+        if (gen !== loadGen || !w || !w.m || w.m.length !== N - 1) return;
+        warp = w.m; RES = [0]; w.r.forEach((r) => RES.push(RES[RES.length - 1] + r)); needsDraw = true;
+      }).catch(() => {});
     const queue = frameOrder(); let active = 0;
     const pump = () => {
       while (active < 6 && queue.length) {
         const i = queue.shift(); active++;
-        fetch(`${dir}${String(i).padStart(3, '0')}.webp?v=${canvas.dataset.rev}`).then((r) => (r.ok ? r.blob() : null)).then((b) => {
+        fetch(`${dir}${String(i).padStart(4, '0')}.webp?v=${canvas.dataset.rev}`).then((r) => (r.ok ? r.blob() : null)).then((b) => {
           if (gen === loadGen && b) blobs[i] = b;
         }).catch(() => {}).finally(() => { active--; if (gen === loadGen) pump(); });
       }
@@ -184,44 +204,98 @@
     const sw = w / s, sh = h / s; crop = [(iw - sw) / 2, (ih - sh) / 2, sw, sh];
     dropBitmaps();
   }
-  // Decode outward from the playhead, the way it is heading first (AHEAD frames that side, WINDOW the other).
+  // Decode outward from the playhead, the way it is heading first (AHEAD pictures that side, WINDOW the other).
+  // On a fast scroll there isn't time to decode every picture it passes, so it decodes a coarser grid: every
+  // `stride`-th picture (a power of two, so the grids nest and a change of speed keeps what is decoded), with
+  // stride set by how many pictures per second the decoders are actually managing.
   const AHEAD = 12;
-  let heading = 1, lastF = 0;
+  let heading = 1, lastF = 0, stride = 1, decodeMs = 12;
   function decodeAround(center) {
     const g = bmpGen, ahead = heading >= 0 ? AHEAD : WINDOW, behind = heading >= 0 ? WINDOW : AHEAD;
+    center = Math.round(center / stride) * stride;
     for (let d = 0; d <= Math.max(ahead, behind) && decoding.size < MAX_DECODES; d++) {
-      const fwd = d <= ahead ? center + heading * d : -1, back = d && d <= behind ? center - heading * d : -1;
+      const fwd = d <= ahead ? center + heading * d * stride : -1, back = d && d <= behind ? center - heading * d * stride : -1;
       for (const i of d ? [fwd, back] : [center]) {
         if (i < 0 || i >= N || !blobs[i] || bitmaps.has(i) || decoding.has(i) || decoding.size >= MAX_DECODES) continue;
         decoding.add(i);
+        const t0 = performance.now();
         createImageBitmap(blobs[i], crop[0], crop[1], crop[2], crop[3], { resizeWidth: cw, resizeHeight: ch, resizeQuality: 'high' })
-          .then((bmp) => { if (g !== bmpGen) return bmp.close(); bitmaps.set(i, bmp); needsDraw = true; })
+          .then((bmp) => {
+            decodeMs += (performance.now() - t0 - decodeMs) * 0.2;
+            if (g !== bmpGen) return bmp.close();
+            bitmaps.set(i, bmp); needsDraw = true;
+          })
           .catch(() => {}).finally(() => decoding.delete(i));
       }
     }
-    bitmaps.forEach((b, i) => { const k = (i - center) * heading; if (k > AHEAD + 2 || k < -(WINDOW + 2)) { b.close(); bitmaps.delete(i); } });
+    bitmaps.forEach((b, i) => { const k = (i - center) * heading / stride; if (k > AHEAD + 2 || k < -(WINDOW + 2)) { b.close(); bitmaps.delete(i); } });
   }
-  // f is fractional. When the camera creeps (the eased ends of each leg, where one frame would otherwise sit
-  // for several refreshes and then jump) the two frames either side are cross-faded by how far f sits between
-  // them, so the picture moves on every refresh. Neighbours there differ by a sliver, so the blend can't be seen.
-  // When it moves fast, neighbours differ more and a blend would double edges, so it draws crisp frames: at that
-  // speed a new frame arrives about every refresh anyway. speed is in frames per second.
-  const BLEND_FULL = 12, BLEND_NONE = 28;
-  let lastMix = -1, frameSpeed = 0;
+  // f is a fractional picture index; the picture should move on every refresh, even on a 120-180 Hz screen and
+  // even when the decoders can't keep up. So each decoded picture is WARPED to f: warp-{wide,tall}.json holds, per
+  // picture, the 2D affine that carries it onto the next one (fitted to the camera path by warp_table.py; what it
+  // can't express, parallax, is ~1 px per picture). The nearest decoded pictures either side of f are warped to f
+  // and cross-faded by where f sits between them; aligned like that, their small leftover misfit reads as a touch
+  // of softness, not a double outline. Where the camera path has strong parallax (late leg 1, tilting to eye
+  // level) the misfit adds up fast, so a pair is only cross-faded when neighbours or when their summed misfit
+  // (RES, from the table) is at most BLEND_RES px; otherwise the nearest of the two is warped to f alone.
+  // Pictures further than WARP_PX of motion from f aren't warped at all: the nearest one is drawn as it is.
+  const WARP_PX = 40, BLEND_RES = 2.5;
+  let warp = null, RES = null, lastMix = -1, frameSpeed = 0;
+  const I6 = [1, 0, 0, 0, 1, 0];
+  const mul = (p, q) => [                                    // p after q (2x3 affines [a b c; d e f])
+    p[0] * q[0] + p[1] * q[3], p[0] * q[1] + p[1] * q[4], p[0] * q[2] + p[1] * q[5] + p[2],
+    p[3] * q[0] + p[4] * q[3], p[3] * q[1] + p[4] * q[4], p[3] * q[2] + p[4] * q[5] + p[5]];
+  const part = (m, t) => m.map((v, i) => I6[i] + (v - I6[i]) * t);   // a fraction t of a small affine
+  const inv = (m) => {
+    const det = m[0] * m[4] - m[1] * m[3], a = m[4] / det, b = -m[1] / det, d = -m[3] / det, e = m[0] / det;
+    return [a, b, -(a * m[2] + b * m[5]), d, e, -(d * m[2] + e * m[5])];
+  };
+  function toF(j, f) {                                      // picture j -> the view at f (normalized coords)
+    const i0 = Math.floor(f), t = f - i0;
+    if (j <= i0) {
+      let m = I6;
+      for (let i = j; i < i0; i++) m = mul(warp[i], m);
+      return t > 0 && warp[i0] ? mul(part(warp[i0], t), m) : m;
+    }
+    let m = warp[i0] && t > 0 ? part(warp[i0], 1 - t) : I6;      // f -> i0+1 ... -> j, then inverted
+    for (let i = i0 + 1; i < j; i++) m = mul(warp[i], m);
+    return inv(m);
+  }
+  function drawWarped(j, f, alpha) {
+    const m = warp ? toF(j, f) : I6, [iw, ih] = tall ? SRC.tall : SRC.wide;
+    const sx = iw * cw / crop[2], sy = ih * ch / crop[3], ox = -crop[0] * cw / crop[2], oy = -crop[1] * ch / crop[3];
+    ctx.setTransform(m[0], (sy / sx) * m[3], (sx / sy) * m[1], m[4],
+      sx * m[2] + ox - m[0] * ox - (sx / sy) * m[1] * oy, sy * m[5] + oy - (sy / sx) * m[3] * ox - m[4] * oy);
+    ctx.globalAlpha = alpha; ctx.drawImage(bitmaps.get(j), 0, 0);
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
+  }
+  function drawPair(lo, hi, f) {
+    const a = hi > lo ? (f - lo) / (hi - lo) : 0;
+    const mix = lo * 4096 + hi + Math.round(f * 256) / 256;  // skips no-op redraws
+    if (mix === lastMix && !needsDraw) return;
+    // the picture that is enlarged by its warp goes first, so a shrunk one never leaves the canvas edge bare
+    const first = a < 0.5 ? lo : hi, second = first === lo ? hi : lo;
+    drawWarped(first, f, 1);
+    if (second !== first) drawWarped(second, f, first === lo ? a : 1 - a);
+    lastMix = mix; lastDrawn = -1; needsDraw = false; canvasReady = true;
+  }
   function drawFrame(f, speed = 0) {
     if (f !== lastF) { heading = f > lastF ? 1 : -1; lastF = f; }
-    const i0 = Math.floor(f), raw = f - i0, i1 = Math.min(N - 1, i0 + 1);
-    const k = 1 - smooth(BLEND_FULL, BLEND_NONE, speed), a = Math.round(raw) + (raw - Math.round(raw)) * k;
-    decodeAround(a > 0.5 ? i1 : i0);
-    if (bitmaps.has(i0) && bitmaps.has(i1)) {
-      const mix = i0 + Math.round(a * 32) / 32;            // 1/32 steps: invisible, and skips no-op redraws
-      if (mix === lastMix && !needsDraw) return;
-      ctx.globalAlpha = 1; ctx.drawImage(bitmaps.get(i0), 0, 0);
-      if (a >= 1 / 64 && i1 !== i0) { ctx.globalAlpha = a; ctx.drawImage(bitmaps.get(i1), 0, 0); ctx.globalAlpha = 1; }
-      lastMix = mix; lastDrawn = -1; needsDraw = false; canvasReady = true;
-      return;
+    const rate = MAX_DECODES * 1000 / Math.max(2, decodeMs);            // pictures/s the decoders keep up with
+    const want = speed / (rate * 0.7);
+    stride = want <= 1 ? 1 : Math.min(16, 2 ** Math.ceil(Math.log2(want)));
+    decodeAround(f + heading * stride * 0.5);
+    let lo = -1, hi = -1;
+    const i0 = Math.floor(f), pf = PX[Math.min(N - 1, i0)] + (f - i0) * ((PX[i0 + 1] ?? PX[i0]) - PX[i0]);
+    for (let d = 0; i0 - d >= 0 && pf - PX[i0 - d] <= WARP_PX && lo < 0; d++) if (bitmaps.has(i0 - d)) lo = i0 - d;
+    for (let d = i0 === f ? 0 : 1; i0 + d < N && PX[i0 + d] - pf <= WARP_PX && hi < 0; d++) if (bitmaps.has(i0 + d)) hi = i0 + d;
+    if (warp && lo >= 0 && hi >= 0 && hi - lo > 1 && RES[hi] - RES[lo] > BLEND_RES) {
+      const near = f - lo <= hi - f ? lo : hi;
+      return drawPair(near, near, f);
     }
-    const idx = Math.round(f);                              // a neighbour is still decoding: nearest frame, as before
+    if (warp && (lo >= 0 || hi >= 0)) return drawPair(lo >= 0 ? lo : hi, hi >= 0 ? hi : lo, f);
+    if (!warp && lo >= 0 && hi >= 0 && hi - lo <= 1) return drawPair(lo, hi, f);
+    const idx = Math.round(f);                              // nothing to blend: nearest decoded picture
     let j = -1;
     for (let d = 0; d < N && j < 0; d++) { if (bitmaps.has(idx - d)) j = idx - d; else if (bitmaps.has(idx + d)) j = idx + d; }
     if (j < 0 || (j === lastDrawn && !needsDraw)) return;
@@ -299,10 +373,11 @@
     const q = codaPx > 0 ? clamp((-r.top - story) / codaPx) : 1;          // the closing logo
     const gone = Math.max(0, -r.top - travel);                           // px the scene has scrolled away
     const target = frameAt(p), prevF = curF;
-    curF = Math.abs(target - curF) > N / 3 ? target : damp(curF, target, 16, dt);
-    if (dt > 0) frameSpeed = damp(frameSpeed, Math.abs(curF - prevF) / dt, 12, dt);   // eased, so the blend never flickers
+    curF = Math.abs(target - curF) > KMAX / 3 ? target : damp(curF, target, 16, dt);
+    const pic = picAt(curF);
+    if (dt > 0) frameSpeed = damp(frameSpeed, Math.abs(pic - picAt(prevF)) / dt, 12, dt);   // eased, so the blend never flickers
     if (!loadingStarted && p > 0) loadFrames();
-    drawFrame(curF, frameSpeed);
+    drawFrame(pic, frameSpeed);
 
     if (r.top === sceneKey && !needsDraw) return;
     sceneKey = r.top;
