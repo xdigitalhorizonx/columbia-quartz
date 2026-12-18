@@ -201,6 +201,28 @@ em { font-style: italic; }
 @keyframes settle { from { transform: scale(1.045); } to { transform: none; } }
 html.motion .hero-media { animation: settle 2.6s var(--ease) both; }
 html.motion .hero-img, html.motion .hero-copy { will-change: transform; }
+/* touch screens (html.hero-css, set by home.js): the same drift as the desktop loop, as a scroll-driven
+   animation the browser runs in step with the finger. Over the hero's own height (exit-crossing 0% to 100%,
+   scrollY 0 to the hero's height) the photo sinks 30% of that height, the copy lifts 10% of it and fades
+   out between 8% and 45% on a smoothstep curve, matching updateHero() in home.js. */
+@keyframes hero-drift { from { transform: none; } to { transform: translate3d(0, 30%, 0); } }
+@keyframes hero-copy-lift { from { transform: none; } to { transform: translate3d(0, calc(max(100svh, 640px) * -.1), 0); } }
+@keyframes hero-copy-fade {
+  0%, 8% { opacity: 1; animation-timing-function: cubic-bezier(.3333, 0, .6667, 1); }
+  45%, 100% { opacity: 0; }
+}
+@supports (animation-timeline: view()) {
+  html.hero-css .hero { view-timeline: --hero block; }
+  html.hero-css .hero-img {
+    animation: hero-drift 1ms linear both;   /* any length: the range sets the pace */
+    animation-timeline: --hero; animation-range: exit-crossing 0% exit-crossing 100%;
+  }
+  html.hero-css .hero-copy {
+    animation: hero-copy-lift 1ms linear both, hero-copy-fade 1ms linear both;
+    animation-timeline: --hero; animation-range: exit-crossing 0% exit-crossing 100%;
+    will-change: transform, opacity;
+  }
+}
 
 /* load intro (DH: rise + focus-in), gated on motion */
 @keyframes rise { from { opacity: 0; transform: translate3d(0, 22px, 0); } to { opacity: 1; transform: none; } }

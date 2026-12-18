@@ -96,13 +96,23 @@
   const hero = document.querySelector('[data-hero]');
   const heroImg = hero.querySelector('.hero-img');
   const heroCopy = hero.querySelector('.hero-copy');
+  /* Touch screens scroll on the compositor, so a transform written from this loop lands a frame behind the
+     finger and the photo shudders against the page. There the drift runs as a CSS scroll-driven animation
+     (html.hero-css in home.css), which the browser moves in step with the scroll. A touch browser without
+     scroll timelines keeps the photo still and only fades the copy, since a late opacity can't be seen. */
+  const HERO_CSS = MOTION && !FINE;
+  const HERO_TIMELINE = HERO_CSS && !!(window.CSS && CSS.supports && CSS.supports('animation-timeline: view()'));
+  if (HERO_CSS) html.classList.add('hero-css');
   let heroKey = NaN;
   function updateHero() {
+    if (HERO_TIMELINE) return;
     const h = hero.offsetHeight, y = clamp(scrollY, 0, h);
     if (y === heroKey) return;
     heroKey = y;
-    setStyle(heroImg, 'transform', y ? `translate3d(0, ${(y * 0.3).toFixed(1)}px, 0)` : '');
-    setStyle(heroCopy, 'transform', y ? `translate3d(0, ${(y * -0.1).toFixed(1)}px, 0)` : '');
+    if (!HERO_CSS) {
+      setStyle(heroImg, 'transform', y ? `translate3d(0, ${(y * 0.3).toFixed(1)}px, 0)` : '');
+      setStyle(heroCopy, 'transform', y ? `translate3d(0, ${(y * -0.1).toFixed(1)}px, 0)` : '');
+    }
     setStyle(heroCopy, 'opacity', (1 - smooth(0.08, 0.45, y / h)).toFixed(3));
   }
 
