@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8"><title>phones</title>
+<style>body{margin:0;background:#333;font:12px monospace;color:#eee}
+.row{display:flex;gap:24px;padding:16px;align-items:flex-start;flex-wrap:nowrap}
+figure{margin:0}iframe{border:0;display:block;background:#000}figcaption{padding:4px 0}</style>
+<div class="row" id="row"></div>
+<pre id="out"></pre>
+<script>
+const q=new URLSearchParams(location.search);
+const sizes=(q.get('s')||'393x659,393x852,430x932,360x740').split(',');
+const frac=parseFloat(q.get('y')||'0');
+const src=q.get('src')||'/';
+// lemon bowl in the tall image (900x1600): bowl top 575, bowl bottom 815, leaves to 865; tray 240-500; olive top 135
+const P={olive:135,tray:240,lemTop:575,bowlBot:815,leafBot:865};
+const out=[];
+sizes.forEach((s,i)=>{const [w,h]=s.split('x').map(Number);
+ const f=document.createElement('figure');const c=document.createElement('figcaption');c.id='c'+i;c.textContent=s;
+ const fr=document.createElement('iframe');fr.width=w;fr.height=h;fr.id='f'+i;fr.src=src+(src.includes('?')?'&':'?')+'r='+Math.random();
+ f.append(c,fr);row.append(f);
+ fr.onload=()=>setTimeout(()=>{try{const d=fr.contentDocument,win=fr.contentWindow;
+   const hero=d.querySelector('.hero');win.scrollTo(0,frac*hero.offsetHeight);
+   setTimeout(()=>{const img=d.querySelector('.hero-img'),copy=d.querySelector('.hero-copy');
+    const r=img.getBoundingClientRect(),cr=copy.getBoundingClientRect();
+    const nw=img.naturalWidth,nh=img.naturalHeight,sc=Math.max(r.width/nw,r.height/nh);
+    const op=getComputedStyle(img).objectPosition.split(' ').map(parseFloat);
+    const oy=r.top+(r.height-nh*sc)*op[1]/100, k=sc*nh/1600;
+    const y=v=>Math.round(oy+v*k);
+    const firstText=copy.querySelector('.eyebrow').getBoundingClientRect().top;
+    const line=`${s} y=${frac} hero=${hero.offsetHeight} img=${nw}x${nh} copyTop=${Math.round(cr.top)} eyebrowTop=${Math.round(firstText)} olive=${y(P.olive)} tray=${y(P.tray)} lemTop=${y(P.lemTop)} bowlBot=${y(P.bowlBot)} leafBot=${y(P.leafBot)} copyOpacity=${getComputedStyle(copy).opacity}`;
+    document.getElementById('c'+i).textContent=line;out.push(line);document.getElementById('out').textContent=out.join('\n');},900);
+  }catch(e){document.getElementById('c'+i).textContent=s+' (cross-origin)';}},2500);
+});
+</script>
