@@ -1,6 +1,11 @@
 # Homepage scene — how the imagery is made
 
-The hero is one scroll-scrubbed camera move through one kitchen, in three legs: from a top-down plan view of
+> **2026-12-17: the homepage hero is now one still photograph, not the scroll move.** `render_hero.py` renders
+> it from this scene (straight down on the LX island, 70 mm f/8, napkin hidden, leaf UVs pulled inside the scan),
+> `export_hero.py` writes `assets/hero/lx-{wide,tall}-*.webp` (tall turned 180 degrees so the props sit at the top
+> of a phone). The scroll-move notes below describe the retired hero; `assets/scene/` is no longer loaded.
+
+The hero was one scroll-scrubbed camera move through one kitchen, in three legs: from a top-down plan view of
 a Calacatta LX Gold island down to its mitred edge, across the aisle to the sink run in Calacatta LX Noir,
 then back to show the whole kitchen. It is a real 3D render (Blender 5.2, Cycles), so the veining, the lemons
 and the leaves are identical in every frame and nothing drifts while the camera moves.

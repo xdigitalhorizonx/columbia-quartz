@@ -128,7 +128,7 @@ em { font-style: italic; }
 .brand { position: relative; display: block; width: 104px; height: 78px; margin-right: auto; }
 .brand-logo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: opacity .6s; }
 .brand-logo--ink { opacity: 0; }
-.brand-logo--light { opacity: calc(1 - var(--brand-off, 0)); }   /* steps aside while the scene's closing logo shows */
+.brand-logo--light { opacity: calc(1 - var(--brand-off, 0)); }
 .site-head.is-paper .brand-logo--ink { opacity: 1; }
 .site-head.is-paper .brand-logo--light { opacity: 0; }
 
@@ -146,168 +146,61 @@ em { font-style: italic; }
 .site-cta { padding: 14px 24px; font-size: 11.5px; }
 .menu-btn { display: none; }
 
-/* ---------- THE SCENE ---------- */
-.scene { position: relative; background: var(--ink); }
-.scene-pin { position: relative; overflow: hidden; }
-.scene-layer { position: relative; height: 100svh; min-height: 520px; overflow: hidden; }
-.scene-still, .scene-canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-/* the 4K photo sits above the frame canvas and fades out only once the move starts, so the first
-   view is always the sharp still, never a 1080p clip frame */
-.scene-still--plan { z-index: 1; }
-.scene-canvas { display: none; }
-.scene-veil { display: none; }
-/* soft shade over the left of the plan view, so the cream hero copy never sits on bright veins or
-   gold; it reads as the room's shadow, not an overlay */
-.plan-veil {
-  position: absolute; inset: 0; z-index: 2; pointer-events: none;
-  background: linear-gradient(90deg, rgba(10, 9, 7, .82) 0%, rgba(10, 9, 7, .68) 30%, rgba(10, 9, 7, .34) 47%, rgba(10, 9, 7, 0) 64%);
+/* ---------- HERO: one photograph, edge to edge ---------- */
+/* A Cycles render of the LX island from straight above (tools/scene/render_hero.py): the stone fills the frame
+   on every screen, the props sit to the right on wide screens and low on tall ones, so the copy always has
+   open stone under it. */
+.hero { position: relative; height: 100svh; min-height: 640px; overflow: hidden; background: var(--ink); color: var(--cream); isolation: isolate; }
+.hero-media { position: absolute; inset: 0; overflow: hidden; }
+.hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 45% 50%; }
+/* the shade is the room's own shadow, deepest behind the copy; a band at the top keeps the header legible and
+   a low band carries the "shown in" credit */
+.hero-veil {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(10, 9, 7, .8) 0%, rgba(10, 9, 7, .66) 28%, rgba(10, 9, 7, .32) 46%, rgba(10, 9, 7, 0) 62%),
+    linear-gradient(180deg, rgba(10, 9, 7, .5) 0%, rgba(10, 9, 7, 0) 20%),
+    linear-gradient(0deg, rgba(10, 9, 7, .42) 0%, rgba(10, 9, 7, 0) 22%);
 }
-
-/* hero copy sits over the shaded left of the plan view in cream */
-.beat--hero {
-  position: absolute; top: 0; left: 0; z-index: 3;
+.hero-copy {
+  position: relative; z-index: 2;
   padding: calc(var(--head-h) + clamp(28px, 10vh, 120px)) var(--gutter) 0;
   width: min(980px, 62vw);
   --fg: var(--cream); --fg-muted: #d6cdbf;
-  color: var(--fg);
 }
 .hero-title { font-size: clamp(3.1rem, 6.2vw, 6.2rem); line-height: .98; margin: 22px 0 26px; }
 .hero-title .line { display: block; }
 .hero-title em { color: var(--gold-soft); }
 .lede { font-size: clamp(1.05rem, 1.35vw, 1.25rem); font-weight: 400; max-width: 24em; color: #e6dece; }
 .hero-actions { display: flex; align-items: center; gap: 30px; margin-top: 38px; flex-wrap: wrap; }
-.scroll-cue { display: inline-flex; align-items: center; gap: 14px; font: 700 11px/1 var(--sans); letter-spacing: .24em; text-transform: uppercase; color: var(--fg-muted); }
-.scroll-cue i { position: relative; width: 1px; height: 38px; background: rgba(255, 255, 255, .25); overflow: hidden; }
-.scroll-cue i::after { content: ""; position: absolute; left: 0; top: 0; width: 1px; height: 40%; background: var(--gold-deep); transform: translateY(-100%); }
-html.motion .scroll-cue i::after { animation: drip 2.2s var(--ease) 1.6s 3; }
-@keyframes drip { 0% { transform: translateY(-100%); } 100% { transform: translateY(260%); } }
-
-.beat-title { font-size: clamp(2rem, 3.4vw, 3.2rem); line-height: 1.04; margin: 16px 0 16px; }
-.beat-title--lg { font-size: clamp(2.2rem, 4vw, 3.9rem); }
-.beat-title em { color: var(--gold); }
-.beat-text { max-width: 30em; color: var(--fg-muted, #b7afa2); font-size: 1.02rem; }
-
-/* hero facts: three short label / value pairs under the call to action */
 .hero-facts {
   display: flex; flex-wrap: wrap; gap: 14px clamp(28px, 3.4vw, 54px);
-  margin-top: clamp(30px, 5vh, 48px); padding-top: 22px; max-width: 40em;
+  margin-top: clamp(30px, 5vh, 48px); padding-top: 22px; width: fit-content; max-width: 100%;
   border-top: 1px solid rgba(198, 165, 104, .28);
 }
 .hero-facts dt { font: 700 10.5px/1 var(--sans); letter-spacing: .26em; text-transform: uppercase; color: var(--gold-soft); margin-bottom: 9px; }
 .hero-facts dd { font: 500 clamp(1.15rem, 1.5vw, 1.4rem)/1.15 var(--serif); color: var(--cream); }
-
-/* story beats over the move: eyebrow + title on the left, words and specs on the right */
-.beat--band {
-  position: absolute; left: 0; right: 0; bottom: 0; z-index: 3;
-  display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: clamp(32px, 6vw, 110px); align-items: end;
-  padding: 0 var(--gutter) clamp(32px, 6vh, 64px);
-  --fg: var(--cream); --fg-muted: #d9d0c2; color: var(--fg);
+/* a catalogue-style credit, bottom right: the one stone in the photograph */
+.hero-shown {
+  position: absolute; z-index: 2; right: var(--gutter); bottom: clamp(22px, 4.5vh, 44px);
+  display: flex; align-items: center; gap: 14px;
+  font: 500 1.15rem/1 var(--serif); color: var(--cream); letter-spacing: .02em;
+  text-shadow: 0 1px 14px rgba(10, 9, 7, .45);
 }
-.beat--band .eyebrow { grid-column: 1; grid-row: 1; }
-.beat--band .beat-title { grid-column: 1; grid-row: 2 / span 2; align-self: end; margin-bottom: 0; }
-.beat--band .beat-text { grid-column: 2; grid-row: 2; max-width: 27em; font-size: clamp(1rem, 1.1vw, 1.08rem); line-height: 1.6; }
-.beat--band .beat-spec, .beat--band .beat-foot { grid-column: 2; grid-row: 3; margin-top: 20px; }
-.beat-foot .link-line { justify-self: start; }
-.beat-spec { display: flex; flex-wrap: wrap; gap: 10px 28px; padding-top: 16px; border-top: 1px solid rgba(198, 165, 104, .3); max-width: 27em; }
-.beat-spec dt { font: 700 10px/1 var(--sans); letter-spacing: .24em; text-transform: uppercase; color: var(--gold-soft); margin-bottom: 7px; }
-.beat-spec dd { font: 500 1.08rem/1.2 var(--serif); color: var(--cream); }
-.scene-layer--elev::after { content: ""; position: absolute; inset: 40% 0 0; background: linear-gradient(180deg, rgba(10, 9, 7, 0), rgba(10, 9, 7, .82)); pointer-events: none; }
-
-/* annotation callouts, drawn over the elevation still */
-.notes { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-.notes-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.notes-lines path { fill: none; stroke: #8a6a2e; stroke-width: 1.3; vector-effect: non-scaling-stroke; }
-.notes-lines circle { fill: #8a6a2e; }
-.notes-lines .ring { fill: none; stroke: #8a6a2e; stroke-width: 1.2; opacity: .7; }
-.note {
-  position: absolute; left: 0; top: 0; white-space: nowrap;
-  font: 700 10.5px/1 var(--sans); letter-spacing: .22em; text-transform: uppercase;
-  color: var(--cream); padding: 7px 10px; background: rgba(12, 11, 9, .55);
-  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border: 1px solid var(--hair);
+.hero-shown span { font: 700 10px/1 var(--sans); letter-spacing: .26em; text-transform: uppercase; color: var(--gold-soft); }
+.hero-shown span::after { content: ""; display: inline-block; vertical-align: middle; width: 34px; height: 1px; margin-left: 14px; background: var(--gold-soft); opacity: .7; }
+/* medium landscape screens: the photo's props reach further left, so the copy below the title narrows into a
+   column: lede, then the button over the consultation link, then the facts set tight */
+@media (min-aspect-ratio: 9/10) and (max-width: 1500px) {
+  .hero-copy .lede { max-width: 20em; }
+  .hero-actions { flex-direction: column; align-items: flex-start; gap: 20px; margin-top: 30px; }
+  .hero-facts { gap: 10px 26px; margin-top: clamp(24px, 4vh, 40px); padding-top: 18px; }
+  .hero-facts dd { font-size: 1.1rem; }
 }
-.note[hidden] { display: none; }
-
-/* name tags: a dot on the stone, a hairline up to the stone's name (positioned by home.js) */
-.tags { display: none; }
-.tag {
-  position: absolute; left: 0; top: 0; margin: 0; height: 28px; padding: 0 12px; white-space: nowrap;
-  font: 700 10.5px/28px var(--sans); letter-spacing: .22em; text-transform: uppercase; color: var(--cream);
-  background: rgba(12, 11, 9, .55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border: 1px solid var(--hair);
-}
-.tag b { font-weight: 700; }
-.tag span { color: var(--gold-soft); margin-left: .9em; }
-.tag::after { content: ""; position: absolute; left: 11px; top: 28px; width: 1px; height: 34px; background: var(--gold-soft); }
-.tag::before { content: ""; position: absolute; left: 7px; top: 58px; width: 9px; height: 9px; border-radius: 50%; background: var(--gold-soft); box-shadow: 0 0 0 5px rgba(12, 11, 9, .32); }
-.tag.is-flip::after { left: auto; right: 11px; }
-.tag.is-flip::before { left: auto; right: 7px; }
-/* without the pinned scene each stop is a plain photo with its caption */
-.hold-cap {
-  position: absolute; left: var(--gutter); bottom: clamp(24px, 5vh, 48px); margin: 0; z-index: 2;
-  font: 700 11px/1.5 var(--sans); letter-spacing: .22em; text-transform: uppercase; color: var(--cream);
-  padding: 9px 14px; background: rgba(12, 11, 9, .6);
-}
-.hold-cap span { color: var(--gold-soft); margin-left: .6em; }
-.hold-cap i { font-style: normal; color: var(--fg-muted, #b7afa2); margin: 0 .7em; }
-
-/* static scene (reduced motion / no JS): plan + hero, the elevation + edge copy over it, and the other
-   story beats as bands of copy between the photos */
-html:not(.motion) .scene-pin {
-  display: grid; grid-template-columns: 100%;
-  grid-template-areas: "plan" "island" "elev" "last" "sink" "sinkrun" "kitchen" "pair" "whole";
-}
-html:not(.motion) .scene-layer--sink { grid-area: sink; }
-html:not(.motion) .scene-layer--kitchen { grid-area: kitchen; }
-html:not(.motion) .scene-layer--plan { grid-area: plan; }
-html:not(.motion) .beat--hero { grid-area: plan; position: relative; align-self: start; }
-html:not(.motion) .scene-layer--elev { grid-area: elev; }
-html:not(.motion) .beat--band { position: relative; padding-top: clamp(56px, 9vh, 96px); padding-bottom: clamp(56px, 9vh, 96px); background: var(--ink); }
-html:not(.motion) .beat--edge { grid-area: elev; align-self: end; background: none; padding-top: 0; padding-bottom: clamp(32px, 6vh, 64px); }
-html:not(.motion) .beat--island { grid-area: island; }
-html:not(.motion) .beat--last { grid-area: last; }
-html:not(.motion) .beat--sinkrun { grid-area: sinkrun; }
-html:not(.motion) .beat--pair { grid-area: pair; padding-bottom: 0; }
-html:not(.motion) .beat--whole { grid-area: whole; }
-html:not(.motion) .notes { display: none; }
-html:not(.motion) .scroll-cue { display: none; }
-
-/* ---------- pinned scene (motion only) ---------- */
-/* --story is the camera move and its copy; --coda is the closing logo after it (both in vh, read by home.js) */
-html.motion .scene { --story: 440; --coda: 60; height: calc((var(--story) + var(--coda)) * 1vh); }
-html.motion .scene-pin { position: sticky; top: 0; height: 100svh; min-height: 520px; }
-html.motion .scene-layer { position: absolute; inset: 0; height: auto; min-height: 0; }
-html.motion .scene-canvas { display: block; }
-html.motion .plan-veil, html.motion .scene-veil { will-change: opacity; }   /* fade on the compositor; the masked veil never repaints */
-html.motion [data-hold] { opacity: 0; }
-html.motion [data-late]:not(.is-near) { display: none; }     /* late stills load one leg before they are needed */
-html.motion .hold-cap { display: none; }
-html.motion .tags { display: block; position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-html.motion .tag { opacity: 0; will-change: opacity; }
-html.motion .scene-layer--elev::after { display: none; }
-html.motion .scene-veil {
-  display: block; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background:
-    linear-gradient(0deg, rgba(10, 9, 7, .86) 0%, rgba(10, 9, 7, .55) 30%, rgba(10, 9, 7, 0) 54%),
-    linear-gradient(90deg, rgba(10, 9, 7, .45) 0%, rgba(10, 9, 7, 0) 45%),
-    linear-gradient(180deg, rgba(10, 9, 7, .6) 0%, rgba(10, 9, 7, 0) 22%);
-  opacity: var(--veil, 0);
-}
-/* closing brand moment: once the camera has pulled back, the logo comes into focus over the kitchen, centred
-   in the room between the header and the closing copy (--coda-bottom, set by home.js), on a soft pool of
-   shade so the cream lettering holds over the bright windows; it fades as the next section arrives */
-.coda { display: none; }
-html.motion .coda {
-  display: flex; align-items: center; justify-content: center; position: absolute; inset: 0; z-index: 2; pointer-events: none;
-  padding: var(--head-h) var(--gutter) var(--coda-bottom, 30svh); opacity: 0; will-change: opacity;
-}
-html.motion .coda-mark { position: relative; isolation: isolate; will-change: transform, filter; }
-html.motion .coda-mark::before {
-  content: ""; position: absolute; inset: -62% -52%; z-index: -1;
-  background: radial-gradient(closest-side, rgba(10, 9, 7, .6), rgba(10, 9, 7, .42) 42%, rgba(10, 9, 7, .16) 74%, rgba(10, 9, 7, 0));
-}
-.coda-logo { display: block; width: clamp(228px, min(30vw, 43svh), 480px); height: auto; }
-html.motion [data-beat] [data-part], html.motion .beat--hero { will-change: transform, opacity; }
-html.motion .beat--band [data-part] { opacity: 0; }
-html.motion .beat a, html.motion .beat button { pointer-events: auto; }
+/* on load the photograph settles from a touch closer, like a lens finding focus */
+@keyframes settle { from { transform: scale(1.045); } to { transform: none; } }
+html.motion .hero-media { animation: settle 2.6s var(--ease) both; }
+html.motion .hero-img, html.motion .hero-copy { will-change: transform; }
 
 /* load intro (DH: rise + focus-in), gated on motion */
 @keyframes rise { from { opacity: 0; transform: translate3d(0, 22px, 0); } to { opacity: 1; transform: none; } }
@@ -507,40 +400,36 @@ html.paused *, html.paused *::before, html.paused *::after { animation-play-stat
   .showroom-inner .btn { white-space: normal; text-align: center; line-height: 1.4; padding: 17px 22px; letter-spacing: .16em; max-width: 100%; }
 }
 
-/* portrait screens: the scene uses the tall frame set; copy sits low over a dark veil */
+/* portrait screens: the tall render, props at the top, the copy low over their shadows on a dark veil */
 @media (max-aspect-ratio: 9/10) {
-  html:not(.motion) .beat--hero { align-self: end; }
-  .beat--hero {
-    top: auto; bottom: 0; padding: 0 var(--gutter) clamp(38px, 7vh, 64px);
-    --fg: var(--cream); --fg-muted: #d3cabb; color: var(--fg);
+  .hero-img { object-position: 50% 50%; }
+  .hero-veil {
+    background:
+      linear-gradient(0deg, rgba(10, 9, 7, .9) 0%, rgba(10, 9, 7, .8) 34%, rgba(10, 9, 7, .42) 52%, rgba(10, 9, 7, 0) 66%),
+      linear-gradient(180deg, rgba(10, 9, 7, .55) 0%, rgba(10, 9, 7, 0) 16%);
   }
-  .beat--hero { width: 100%; box-sizing: border-box; }
-  .beat--hero .hero-title { font-size: clamp(2.6rem, 11.5vw, 3.6rem); margin: 16px 0 18px; }
-  .beat--hero .lede { color: #e6dece; max-width: 22em; }
-  .beat--hero .hero-actions { margin-top: 26px; }
-  .plan-veil { display: none; }
-  .scene-layer--plan::after { content: ""; position: absolute; inset: 25% 0 0; background: linear-gradient(180deg, rgba(10, 9, 7, 0), rgba(10, 9, 7, .8) 45%, rgba(10, 9, 7, .92)); }
-  html.motion .scene { --story: 420; }
-  .coda-logo { width: clamp(204px, 65vw, 336px); }
-  html.motion .scene-layer--plan::after { display: none; }
-  html.motion .scene-veil { opacity: var(--veil-tall, 1); background: linear-gradient(0deg, rgba(10, 9, 7, .92) 0%, rgba(10, 9, 7, .82) 34%, rgba(10, 9, 7, .45) 52%, rgba(10, 9, 7, 0) 68%), linear-gradient(180deg, rgba(10, 9, 7, .55) 0%, rgba(10, 9, 7, 0) 18%); }
-  .beat--band { grid-template-columns: 1fr; padding-bottom: clamp(30px, 5vh, 56px); }
-  .beat--band .beat-title--lg { grid-row: auto; font-size: clamp(1.9rem, 8.4vw, 2.6rem); }
-  .beat--band .beat-text { grid-column: 1; grid-row: auto; margin-top: 14px; font-size: .98rem; line-height: 1.55; }
-  .beat--band .beat-spec, .beat--band .beat-foot { grid-column: 1; grid-row: auto; margin-top: 16px; }
-  .beat-spec { gap: 10px 22px; padding-top: 14px; }
-  .beat-spec dd { font-size: 1rem; }
+  .hero-copy { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; box-sizing: border-box; padding: 0 var(--gutter) clamp(34px, 6vh, 60px); }
+  .hero-copy .hero-title { font-size: clamp(2.6rem, 11.5vw, 3.6rem); margin: 16px 0 18px; }
+  .hero-copy .lede { max-width: 22em; }
+  .hero-copy .hero-actions { margin-top: 26px; }
   .hero-facts { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 0 22px; margin-top: 24px; padding-top: 14px; }
   .hero-facts dt { font-size: 9.5px; letter-spacing: .2em; margin-bottom: 6px; }
   .hero-facts dd { font-size: 1rem; line-height: 1.2; }
-  .beat--edge .beat-text, .beat--whole .beat-text { display: none; }   /* keeps the edge callout and the island's tag clear */
-  .hold-cap i { display: block; height: 0; overflow: hidden; }
-  .tag { letter-spacing: .18em; }
+  .hero-shown { display: none; }   /* the copy owns the bottom of a phone screen */
 }
-/* narrow phones: the lede already says "scroll", so the cue gives its line to the hero facts */
 @media (max-aspect-ratio: 9/10) and (max-width: 480px) {
-  .beat--hero .scroll-cue { display: none; }
   .hero-facts dd { font-size: .95rem; }
+  .hero-copy .hero-actions { gap: 18px; }
+}
+@media (max-aspect-ratio: 9/10) and (max-width: 360px) {
+  .hero-copy .hero-title { font-size: 2.3rem; margin: 12px 0 14px; }
+  .hero-copy .lede { font-size: .98rem; }
+  .hero-copy .hero-actions { margin-top: 20px; }
+  .hero-consult { font-size: 10px; letter-spacing: .16em; }
+}
+/* short phones: the facts give their room to the photograph */
+@media (max-aspect-ratio: 9/10) and (max-height: 740px) {
+  .hero-facts { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
