@@ -25,6 +25,9 @@ The motion language follows digitalhorizon.dev: one `requestAnimationFrame` loop
 (`assets/js/home.js`) drives the pinned scene, hero and finale copy, scrubbed statement, parallax, the
 velocity marquee and the header. Lenis (`assets/vendor/`) smooths wheel scrolling.
 
+- Touch screens: the hero's drift (photo sinks, copy lifts and fades) runs as a CSS scroll-driven animation
+  (`html.hero-css` in `home.css`) instead of from the loop, so it moves in step with native touch scrolling.
+  A touch browser without scroll timelines keeps the photo still and only fades the copy.
 - `prefers-reduced-motion`: no pinning, no Lenis, no reveals. The page renders as a static layout
   with all four stills, their captions and all copy visible.
 - Data Saver: the frame sequence is skipped and the scene cross-fades between the four stills.
