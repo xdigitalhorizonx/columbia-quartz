@@ -205,7 +205,7 @@ html.motion .hero-img, html.motion .hero-copy { will-change: transform; }
    animation the browser runs in step with the finger. Over the hero's own height (exit-crossing 0% to 100%,
    scrollY 0 to the hero's height) the photo sinks 30% of that height, the copy lifts 10% of it and fades
    out between 8% and 45% on a smoothstep curve, matching updateHero() in home.js. */
-@keyframes hero-drift { from { transform: none; } to { transform: translate3d(0, 30%, 0); } }
+@keyframes hero-drift { from { transform: none; } to { transform: translate3d(0, calc(max(100svh, 640px) * .3), 0); } }
 @keyframes hero-copy-lift { from { transform: none; } to { transform: translate3d(0, calc(max(100svh, 640px) * -.1), 0); } }
 @keyframes hero-copy-fade {
   0%, 8% { opacity: 1; animation-timing-function: cubic-bezier(.3333, 0, .6667, 1); }
@@ -221,6 +221,10 @@ html.motion .hero-img, html.motion .hero-copy { will-change: transform; }
     animation: hero-copy-lift 1ms linear both, hero-copy-fade 1ms linear both;
     animation-timeline: --hero; animation-range: exit-crossing 0% exit-crossing 100%;
     will-change: transform, opacity;
+  }
+  /* portrait: the copy sinks with the photo instead of lifting, so the lemons stay clear of it */
+  @media (max-aspect-ratio: 9/10) {
+    html.hero-css .hero-copy { animation-name: hero-drift, hero-copy-fade; }
   }
 }
 
@@ -424,7 +428,14 @@ html.paused *, html.paused *::before, html.paused *::after { animation-play-stat
 
 /* portrait screens: the tall render, props at the top, the copy low over their shadows on a dark veil */
 @media (max-aspect-ratio: 9/10) {
-  .hero-img { object-position: 50% 50%; }
+  /* the tall render across the full width from the top, lifted by home.js (--hero-lift) so the lemons clear
+     the copy; where it ends above the bottom of the screen it fades into the dark under the copy */
+  .hero-img {
+    inset: auto 0 auto 0; top: calc(var(--hero-lift, 0px) * -1);
+    height: auto; aspect-ratio: 9 / 16; object-position: 50% 0;
+    -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent);
+    mask-image: linear-gradient(180deg, #000 72%, transparent);
+  }
   .hero-veil {
     background:
       linear-gradient(0deg, rgba(10, 9, 7, .9) 0%, rgba(10, 9, 7, .8) 34%, rgba(10, 9, 7, .42) 52%, rgba(10, 9, 7, 0) 66%),

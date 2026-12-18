@@ -100,6 +100,20 @@
      finger and the photo shudders against the page. There the drift runs as a CSS scroll-driven animation
      (html.hero-css in home.css), which the browser moves in step with the scroll. A touch browser without
      scroll timelines keeps the photo still and only fades the copy, since a late opacity can't be seen. */
+  /* Portrait screens lay the tall photo across the full width from the top and lift it just enough that the
+     bowl of lemons, leaves and all, sits clear of the copy however the copy wraps. There the copy sinks with
+     the photo as the page leaves (it lifts away on landscape screens), so the lemons never slide under it. */
+  const PORTRAIT = matchMedia('(max-aspect-ratio: 9/10)');
+  const LEMONS_END = 865 / 1600;   // lowest lemon leaf, as a share of the tall render's height
+  function liftHero() {
+    if (!PORTRAIT.matches) { hero.style.removeProperty('--hero-lift'); return; }
+    const photoH = hero.offsetWidth * 16 / 9;
+    const lift = Math.max(0, Math.round(photoH * LEMONS_END + 24 - heroCopy.offsetTop));
+    hero.style.setProperty('--hero-lift', lift + 'px');
+  }
+  liftHero();
+  if (window.ResizeObserver) new ResizeObserver(liftHero).observe(heroCopy);
+  if (document.fonts) document.fonts.ready.then(liftHero);
   const HERO_CSS = MOTION && !FINE;
   const HERO_TIMELINE = HERO_CSS && !!(window.CSS && CSS.supports && CSS.supports('animation-timeline: view()'));
   if (HERO_CSS) html.classList.add('hero-css');
@@ -111,7 +125,7 @@
     heroKey = y;
     if (!HERO_CSS) {
       setStyle(heroImg, 'transform', y ? `translate3d(0, ${(y * 0.3).toFixed(1)}px, 0)` : '');
-      setStyle(heroCopy, 'transform', y ? `translate3d(0, ${(y * -0.1).toFixed(1)}px, 0)` : '');
+      setStyle(heroCopy, 'transform', y ? `translate3d(0, ${(y * (PORTRAIT.matches ? 0.3 : -0.1)).toFixed(1)}px, 0)` : '');
     }
     setStyle(heroCopy, 'opacity', (1 - smooth(0.08, 0.45, y / h)).toFixed(3));
   }
@@ -235,6 +249,7 @@
   }
 
   function onResize() {
+    liftHero();
     if (MOTION) { half = 0; heroKey = NaN; }
   }
   let rz = 0;
